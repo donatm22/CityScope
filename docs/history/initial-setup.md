@@ -9,3 +9,7 @@ The repository root contained the license and README. The frontend scaffold live
 ## Running the frontend
 
 From `frontend/`, run `npm ci` to install the locked dependencies and `npm run dev` to start Vite. To check the production build locally, run `npm run build` followed by `npm run preview`.
+
+## Starter screen
+
+The initial React screen in `src/App.jsx` displayed a hero image with the React and Vite logos. Clicking the counter incremented local state. The page also linked to the framework documentation.
