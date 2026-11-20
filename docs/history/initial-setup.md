@@ -13,3 +13,7 @@ From `frontend/`, run `npm ci` to install the locked dependencies and `npm run d
 ## Starter screen
 
 The initial React screen in `src/App.jsx` displayed a hero image with the React and Vite logos. Clicking the counter incremented local state. The page also linked to the framework documentation.
+
+## Lint checks
+
+Run `npm run lint` in `frontend/` to invoke Oxlint. The configuration in `.oxlintrc.json` enabled the React and Oxc plugins. A hook rule violation was an error, while the component-export rule emitted a warning and allowed constant exports.
