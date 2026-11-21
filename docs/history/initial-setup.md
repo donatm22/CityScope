@@ -17,3 +17,7 @@ The initial React screen in `src/App.jsx` displayed a hero image with the React 
 ## Lint checks
 
 Run `npm run lint` in `frontend/` to invoke Oxlint. The configuration in `.oxlintrc.json` enabled the React and Oxc plugins. A hook rule violation was an error, while the component-export rule emitted a warning and allowed constant exports.
+
+## Backend status
+
+The only tracked file under `backend/` was `.gitkeep`, which kept the directory in Git. This snapshot contains no backend entry point, API routes or database setup.
