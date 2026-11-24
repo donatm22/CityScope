@@ -8,3 +8,11 @@ Retrospective index of the final design documents. November 23-26 are reconstruc
 - [Full diagram](../diagrams/01-modeli-konceptual.png)
 
 Design source: `31d0606`.
+
+## M1 - Scenario design
+
+- [Module responsibilities](../02-sad/descriptr-m1-skenaret.md)
+- [Scenario operations](../03-ddd/m1-skenaret.md)
+- [Scenario states](../diagrams/11-m1-gjendjet.drawio.svg)
+
+Design source: `17e12d1`.
