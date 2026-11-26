@@ -24,3 +24,11 @@ Design source: `17e12d1`.
 - [Run sequence](../diagrams/20-m2-sekuenca.drawio.svg)
 
 Design source: `5dec0c5`.
+
+## M3 - Analysis
+
+- [Module responsibilities](../02-sad/descriptr-m3-analiza.md)
+- [Analysis operations](../03-ddd/m3-analiza.md)
+- [Analysis sequence](../diagrams/30-m3-sekuenca.drawio.svg)
+
+Design source: `dfb8268`.
