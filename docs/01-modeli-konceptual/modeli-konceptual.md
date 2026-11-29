@@ -22,7 +22,7 @@ Konceptet sipas moduleve:
 
 ![Modeli konceptual](../diagrams/01-modeli-konceptual.drawio.svg)
 
-Shigjeta ▸ mbas emrit te asociacionit tregon nga ana lexohet (p.sh. "Scenario permban ▸ TrafficFlow"). Vlerat mbas `=` jane vlerat fillestare, p.sh. nje skenar i ri esht DRAFT dhe zgjat 900 sekonda.
+Emrat e asociacioneve jane folje (fraza veprore) si ne ligjeraten 3, edhe shigjeta ▸ mbas emrit tregon nga ana lexohet (p.sh. "Scenario permban ▸ TrafficFlow"). Vlerat mbas `=` jane vlerat fillestare, p.sh. nje skenar i ri esht DRAFT dhe zgjat 900 sekonda.
 
 ## 3. Pershkrimi i klasave
 
@@ -102,15 +102,15 @@ Keto jane tipe te atributeve, prandaj s'i kemi vizatu si klasa:
 | Scenario *permban* TrafficFlow | 1 - 0..* | nje skenar ka 0 ose ma shume rrjedha | kompozim |
 | Scenario *permban* Restriction | 1 - 0..* | nje skenar ka 0 ose ma shume kufizime | kompozim |
 | Scenario *derivohetNga* Scenario | 0..* - 0..1 | varianti derivohet prej nje skenari baze | asociacion |
-| TrafficFlow *origjina* RoadSegment | 0..* - 1 | cdo rrjedhe fillon ne nje segment | asociacion |
-| TrafficFlow *destinacioni* RoadSegment | 0..* - 1 | cdo rrjedhe mbaron ne nje segment | asociacion |
+| TrafficFlow *nisetNga* RoadSegment | 0..* - 1 | cdo rrjedhe niset prej nje segmenti | asociacion |
+| TrafficFlow *shkonTe* RoadSegment | 0..* - 1 | cdo rrjedhe shkon te nje segment | asociacion |
 | Restriction *zbatohetNe* RoadSegment | 0..* - 1 | cdo kufizim vlen per nje segment | asociacion |
 | Scenario *ekzekutohetSi* SimulationRun | 1 - 0..* | skenari ekzekutohet 0 ose ma shume here | asociacion |
 | SimulationRun *prodhon* VehicleTrip | 1 - 0..* | simulimi i prodhon udhetimet e automjeteve | kompozim |
 | VehicleTrip *kalonNeper* RoadSegment | 0..* - 1..* | cdo udhetim kalon neper nje ose ma shume segmente | asociacion |
 | SimulationRun *permblidhetNe* KpiReport | 1 - 0..1 | simulimi i perfunduar ka nje raport KPI | asociacion |
-| ScenarioComparison *baze* KpiReport | 0..* - 1 | raporti i skenarit baze | agregim |
-| ScenarioComparison *variant* KpiReport | 0..* - 1 | raporti i variantit | agregim |
+| ScenarioComparison *krahasonBazen* KpiReport | 0..* - 1 | krahasimi e merr raportin e skenarit baze | agregim |
+| ScenarioComparison *krahasonVariantin* KpiReport | 0..* - 1 | krahasimi e merr raportin e variantit | agregim |
 | DirectionClosure, SpeedReduction → Restriction | - | jane lloje kufizimesh | trashegimi |
 
 Rrjedhat edhe kufizimet nuk ekzistojne pa skenarin, prandaj i kemi bo kompozim. Raportet KPI ekzistojne edhe pa krahasimin, edhe nje raport mundet me u perdor ne shume krahasime, prandaj krahasimi esht agregim.
