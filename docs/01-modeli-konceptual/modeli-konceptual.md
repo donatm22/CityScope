@@ -5,119 +5,144 @@
 
 ## 1. Hyrje
 
-Ne modelin konceptual kemi vendos konceptet kryesore te CityScope: rruget ne qender te Prishtines, skenaret qe i krijon perdoruesi, simulimet qe i ekzekuton SUMO dhe rezultatet qe dalin nga simulimi. Modeli tregon gjendjen e ketyre koncepteve dhe te dhenat qe hyjne ne program (rrjeti rrugor, skenari) ose dalin prej tij (udhetimet, treguesit, krahasimi). Klasat e programit si kontrolleret apo repository-t nuk jane ketu.
+Modeli konceptual e tregon krejt sistemin CityScope ne nje diagram te vetem. Ne te jane klasat e te tre moduleve edhe lidhjet ndermjet tyre: si krijohet nje skenar (M1), si ekzekutohet ne SUMO (M2) edhe si analizohen e krahasohen rezultatet (M3).
 
 Emrat e klasave dhe atributeve i kemi lan ne anglisht se te njejtit emra do i perdorim edhe ne kod.
 
-Konceptet sipas moduleve:
-
-| Moduli | Konceptet |
-|---|---|
-| E perbashket | RoadSegment |
-| M1 - Dizajni i skenareve | Scenario, TrafficFlow, Restriction, DirectionClosure, SpeedReduction |
-| M2 - Simulimi dhe riprodhimi | SimulationRun, VehicleTrip |
-| M3 - Analiza dhe krahasimi | KpiReport, ScenarioComparison |
+| Moduli | Cka ben | Klasat kryesore |
+|---|---|---|
+| M1 - Dizajni i skenareve | Krijimi edhe validimi i skenareve | Scenario, TrafficFlow, Restriction |
+| M2 - Simulimi dhe riprodhimi | Ekzekutimi i skenarit ne SUMO | SimulationRun, RunExecutor, SimulationEngine |
+| M3 - Analiza dhe krahasimi | Llogaritja e treguesve edhe krahasimi | KpiReport, KpiCalculator, ScenarioComparison |
 
 ## 2. Diagrami i klasave
 
 ![Modeli konceptual](../diagrams/01-modeli-konceptual.drawio.svg)
 
-Emrat e asociacioneve jane folje (fraza veprore) si ne ligjeraten 3, edhe shigjeta ▸ mbas emrit tregon nga ana lexohet (p.sh. "Scenario permban ▸ TrafficFlow"). Vlerat mbas `=` jane vlerat fillestare, p.sh. nje skenar i ri esht DRAFT dhe zgjat 900 sekonda.
+Diagrami lexohet prej majtas djathtas edhe mandej poshte: skenari krijohet, ekzekutohet si simulim, simulimi permblidhet ne raport edhe raportet krahasohen. Te gjitha klasat jane pjese e te njejtit model; ndarja sipas moduleve esht vetem ne tabelat ma poshte.
+
+| Shenimi | Kuptimi |
+|---|---|
+| `+` / `-` | publik / privat |
+| vlera mbas `=` | vlera fillestare, p.sh. nje skenar i ri esht DRAFT edhe zgjat 900 sekonda |
+| vije e plote | asociacion; ▸ ose ▾ mbas emrit tregon kah lexohet |
+| romb i mbushun / i zbrazet | kompozim / agregim |
+| vije e plote me trekendesh | trashegimi |
+| vije e nderpreme me trekendesh | klasa e implementon nderfaqen |
+| vije e nderpreme me shigjete | klasa e perdor klasen tjeter (`«create»` - e krijon) |
 
 ## 3. Pershkrimi i klasave
 
-### RoadSegment (segment rrugor)
+### 3.1 M1 - Dizajni i skenareve
 
-Eshte nje pjese e rruges mes dy kryqezimeve, ne nje drejtim. Segmentet i marrim nga OpenStreetMap dhe te gjitha bashk e bejne rrjetin rrugor te qendres. Nje rruge me dy kahe si Agim Ramadani ka dy segmente per cdo bllok, nje per secilin drejtim, keshtu qe mundemi me mbyll vetem nje drejtim.
-
-| Atributi | Kuptimi |
+| Klasa | Pershkrimi |
 |---|---|
-| edgeId | ID e segmentit ne rrjetin e SUMO-s |
-| streetName | Emri i rruges nga OSM |
-| fromJunction, toJunction | Kryqezimi ku fillon edhe ku mbaron segmenti (keto tregojne drejtimin) |
-| lengthM | Gjatesia ne metra |
-| laneCount | Sa korsi ka |
-| speedLimitKmh | Kufiri i shpejtesise |
-| geometry | Pikat (gjatesi/gjeresi) per me e vizatu ne harte |
-
-### Scenario (skenar)
-
-Nje skenar "cka ndodh nese" qe e krijon perdoruesi. Statusi esht DRAFT derisa editohet, READY kur e kalon validimin dhe ARCHIVED kur nuk perdoret ma. Fara e rastesise (`randomSeed`) e bon qe i njejti skenar me dhan gjithmone te njejtat rezultate. Nje skenar mundet me u **derivu nga** nje skenar tjeter, p.sh. varianti "Mbyllja e Agim Ramadanit" derivohet nga "Trafiku normal" edhe ka te njejtat rrjedha e te njejten fare.
-
-Kufizim: skenari bohet READY vetem nese ka se paku nje rrjedhe trafiku.
-
-### TrafficFlow (rrjedhe trafiku)
-
-Tregon sa automjete ne ore (`vehiclesPerHour`) te nje klase (veture, autobus, kamion) shkojne prej nje segmenti origjine te nje segment destinacion, prej sekondes `beginS` deri te `endS`. Te gjitha rrjedhat e skenarit bashk jane kerkesa per trafik.
-
-### Restriction (kufizim) - abstrakte
-
-Nje ndryshim ne nje segment qe vlen vetem prej sekondes `startS` deri te `endS`, me nje arsye (p.sh. "punime"). Jane dy lloje:
-
-- **DirectionClosure** - mbyllja e nje drejtimi. Automjetet nuk mujne me hy ne segment, pervec klasave qe jane te perjashtuara (`exemptClasses`, p.sh. autobusat). Shembulli jone eshte mbyllja e nje drejtimi te Agim Ramadanit prej sekondes 60 deri ne 540.
-- **SpeedReduction** - kufiri i shpejtesise ndrrohet me `newSpeedLimitKmh`.
-
-Kufizimet: `0 <= startS < endS <= durationS` e skenarit; dy kufizime ne te njejtin segment s'guxojne me u mbivendos ne kohe; nje mbyllje nuk duhet me lan asnje rrjedhe pa rruge.
-
-### SimulationRun (ekzekutim simulimi)
-
-Nje ekzekutim i skenarit ne SUMO. Skenari mundet me u ekzekutu disa here, prandaj cdo ekzekutim e ka numrin e vet (`runNumber`). Statusi shkon QUEUED → PREPARING → RUNNING edhe perfundon COMPLETED, FAILED ose CANCELLED. `simulatedTimeS` tregon sa sekonda jane simulu deri tash (per progresin).
-
-### VehicleTrip (udhetim automjeti)
-
-Rezultati per nje automjet ne simulim: kur u nis (`departS`), kur arriti (`arrivalS`), sa e gjate ishte rruga, koha e udhetimit, koha e humbur ne trafik (`timeLossS`) edhe sa qendroi ne vend (`waitingTimeS`). `finished = false` dmth automjeti ishte hala ne rruge kur mbaroi simulimi, kjo ndodh shpesh kur ka mbyllje. Udhetimi **kalon neper** nje ose ma shume segmente.
-
-### KpiReport (raporti i treguesve)
-
-Treguesit e nje simulimi te perfunduar, qe llogariten prej udhetimeve te tij:
-
-| Atributi | Kuptimi |
-|---|---|
-| averageSpeedKmh | Shpejtesia mesatare (distanca totale / koha totale) |
-| averageTravelTimeS | Koha mesatare e udhetimit |
-| averageTimeLossS | Koha mesatare e humbur ne trafik |
-| averageWaitingTimeS | Koha mesatare qe automjeti rri ne vend |
-| completedTrips, unfinishedTrips | Sa udhetime perfunduan edhe sa jo |
-| totalVehicleKm | Kilometrat totale te te gjitha automjeteve |
-
-### ScenarioComparison (krahasim skenaresh)
-
-Krahason raportin e skenarit **baze** (trafiku normal) me raportin e **variantit** (me mbyllje). Ruan ndryshimin ne perqindje te shpejtesise, kohes se udhetimit edhe kohes se humbur. `comparability` tregon a ka kuptim krahasimi: FULL (i njejti rrjet, kohezgjatje, fare dhe rrjedha), WITH_WARNINGS (rrjedhat ndryshojne) ose NOT_COMPARABLE (rrjeti ose kohezgjatja jane ndryshe).
-
-### Tipet e numeruara (enumeracionet)
-
-Keto jane tipe te atributeve, prandaj s'i kemi vizatu si klasa:
-
-| Tipi | Vlerat |
-|---|---|
+| ScenarioController | I merr kerkesat prej faqes web |
+| ScenarioProvider (nderfaqe) | E jep kopjen edhe permbledhjen e skenarit per M2 dhe M3 |
+| ScenarioService | Klasa kryesore e modulit: krijon, ndryshon, validon edhe derivon skenare |
+| Scenario | Nje skenar "cka ndodh nese" me kohezgjatje, fare te rastesise edhe status |
+| TrafficFlow | Sa automjete ne ore shkojne prej nje segmenti te nje segment tjeter |
+| Restriction (abstrakte) | Nje ndryshim ne nje segment prej `start_s` deri te `end_s` |
+| DirectionClosure | Mbyllja e nje drejtimi, pervec klasave te perjashtuara (p.sh. autobusat) |
+| SpeedReduction | Ulja e kufirit te shpejtesise |
+| RestrictionFactory | E krijon llojin e duhur te kufizimit |
+| ScenarioValidator | Kontrollon a esht skenari i sakte |
+| ScenarioRepository | I ruan edhe i lexon skenaret |
 | ScenarioStatus | DRAFT, READY, ARCHIVED |
+
+Kufizimet:
+
+- skenari bohet READY vetem nese ka se paku nje rrjedhe trafiku edhe s'ka gabime
+- `0 <= start_s < end_s <= duration_s` per cdo kufizim
+- dy kufizime ne te njejtin segment s'guxojne me u mbivendos ne kohe
+- nje mbyllje nuk duhet me lan asnje rrjedhe pa rruge
+
+Shembulli jone esht mbyllja e nje drejtimi te Agim Ramadanit prej sekondes 60 deri ne 540.
+
+### 3.2 M2 - Simulimi dhe riprodhimi
+
+| Klasa | Pershkrimi |
+|---|---|
+| SimulationController | I merr kerkesat prej faqes web (nis, anulo, riprodho) |
+| SimulationResultsProvider (nderfaqe) | I jep rezultatet e simulimit per M3 |
+| SimulationService | Klasa kryesore e modulit: nis edhe anulon simulime, i jep rezultatet |
+| SimulationRun | Nje ekzekutim i skenarit, me status edhe progres |
+| RunExecutor | E ekzekuton simulimin ne sfond, maksimum 2 njekohesisht |
+| SumoInputBuilder | E kthen skenarin ne skedare per SUMO |
+| SimulationEngine (nderfaqe) | Motori i simulimit |
+| SumoTraciEngine | Motori i vertete, flet me SUMO permes TraCI |
+| RunEventPublisher | I njofton degjuesit kur mbaron simulimi |
+| SimulationRunListener (nderfaqe) | Degjuesi qe njoftohet kur mbaron simulimi |
+| RunRepository | I ruan edhe i lexon simulimet |
 | RunStatus | QUEUED, PREPARING, RUNNING, COMPLETED, FAILED, CANCELLED |
-| VehicleClass | CAR, BUS, TRUCK |
+
+### 3.3 M3 - Analiza dhe krahasimi
+
+| Klasa | Pershkrimi |
+|---|---|
+| AnalysisController | I merr kerkesat prej faqes web (raporti, krahasimi, eksporti) |
+| AnalysisTrigger | E nis analizen kur M2 njofton qe simulimi mbaroi |
+| AnalysisService | Klasa kryesore e modulit: e llogarit edhe e ruan raportin |
+| KpiCalculator (nderfaqe) | Llogaritja e nje treguesi |
+| AverageSpeedCalculator | Shpejtesia mesatare |
+| AverageTravelTimeCalculator | Koha mesatare e udhetimit |
+| SegmentTimeCollector | Koha mesatare e kalimit neper secilin segment |
+| KpiReport | Treguesit e nje simulimi te perfunduar |
+| ComparisonService | I krahason dy simulime edhe e eksporton krahasimin |
+| ScenarioComparison | Ndryshimi ndermjet skenarit baze edhe variantit |
+| AnalysisRepository | I ruan edhe i lexon raportet dhe krahasimet |
+| AnalysisStatus | PENDING, COMPUTING, AVAILABLE, FAILED |
 | Comparability | FULL, WITH_WARNINGS, NOT_COMPARABLE |
 
-## 4. Marredheniet (asociacionet)
+### 3.4 Konceptet qe s'jane klasa ne diagram
 
-| Asociacioni | Multipliciteti | Lexohet | Lloji |
+| Koncepti | Ku esht ne model |
+|---|---|
+| RoadSegment (segmenti rrugor) | Vjen prej rrjetit rrugor (OpenStreetMap, paketa `common`). Klasat e ruajne vetem ID-ne e tij: `origin_edge_id` edhe `destination_edge_id` te TrafficFlow, `segment_id` te Restriction |
+| VehicleTrip (udhetimi i automjetit) | `TripRecord`, qe M2 e jep me `iter_trip_records()` |
+| VehicleClass | Tipi i automjetit: CAR, BUS, TRUCK |
+
+## 4. Marredheniet
+
+### 4.1 Asociacionet, agregimet edhe kompozimet
+
+| Marredhenia | Multipliciteti | Lexohet | Lloji |
 |---|---|---|---|
-| Scenario *permban* TrafficFlow | 1 - 0..* | nje skenar ka 0 ose ma shume rrjedha | kompozim |
-| Scenario *permban* Restriction | 1 - 0..* | nje skenar ka 0 ose ma shume kufizime | kompozim |
-| Scenario *derivohetNga* Scenario | 0..* - 0..1 | varianti derivohet prej nje skenari baze | asociacion |
-| TrafficFlow *nisetNga* RoadSegment | 0..* - 1 | cdo rrjedhe niset prej nje segmenti | asociacion |
-| TrafficFlow *shkonTe* RoadSegment | 0..* - 1 | cdo rrjedhe shkon te nje segment | asociacion |
-| Restriction *zbatohetNe* RoadSegment | 0..* - 1 | cdo kufizim vlen per nje segment | asociacion |
-| Scenario *ekzekutohetSi* SimulationRun | 1 - 0..* | skenari ekzekutohet 0 ose ma shume here | asociacion |
-| SimulationRun *prodhon* VehicleTrip | 1 - 0..* | simulimi i prodhon udhetimet e automjeteve | kompozim |
-| VehicleTrip *kalonNeper* RoadSegment | 0..* - 1..* | cdo udhetim kalon neper nje ose ma shume segmente | asociacion |
-| SimulationRun *permblidhetNe* KpiReport | 1 - 0..1 | simulimi i perfunduar ka nje raport KPI | asociacion |
-| ScenarioComparison *krahasonBazen* KpiReport | 0..* - 1 | krahasimi e merr raportin e skenarit baze | agregim |
-| ScenarioComparison *krahasonVariantin* KpiReport | 0..* - 1 | krahasimi e merr raportin e variantit | agregim |
-| DirectionClosure, SpeedReduction → Restriction | - | jane lloje kufizimesh | trashegimi |
+| Scenario - TrafficFlow | 1 - 0..* | nje skenar permban 0 ose ma shume rrjedha | kompozim |
+| Scenario - Restriction | 1 - 0..* | nje skenar permban 0 ose ma shume kufizime | kompozim |
+| Scenario *ekzekutohetSi* SimulationRun | 1 - 0..* | nje skenar ekzekutohet 0 ose ma shume here | asociacion |
+| RunEventPublisher - SimulationRunListener | 1 - 0..* | publikuesi i mban degjuesit e regjistrum | agregim |
+| SimulationRun *permblidhetNe* KpiReport | 1 - 0..1 | simulimi i perfunduar ka nje raport | asociacion |
+| ScenarioComparison - KpiReport | 0..* - 2 | krahasimi i merr dy raporte: bazen edhe variantin | agregim |
 
-Rrjedhat edhe kufizimet nuk ekzistojne pa skenarin, prandaj i kemi bo kompozim. Raportet KPI ekzistojne edhe pa krahasimin, edhe nje raport mundet me u perdor ne shume krahasime, prandaj krahasimi esht agregim.
+Rrjedhat edhe kufizimet nuk ekzistojne pa skenarin, prandaj i kemi bo kompozim. Raportet ekzistojne edhe pa krahasimin, edhe nje raport mundet me u perdor ne shume krahasime, prandaj krahasimi esht agregim.
+
+### 4.2 Trashegimia edhe nderfaqet
+
+| Klasa | Trashegon / implementon |
+|---|---|
+| DirectionClosure, SpeedReduction | trashegojne Restriction |
+| ScenarioService | implementon ScenarioProvider |
+| SimulationService | implementon SimulationResultsProvider |
+| SumoTraciEngine | implementon SimulationEngine |
+| AnalysisTrigger | implementon SimulationRunListener |
+| AverageSpeedCalculator, AverageTravelTimeCalculator | implementojne KpiCalculator |
+
+### 4.3 Lidhjet ndermjet moduleve
+
+| Prej | Te | Pse |
+|---|---|---|
+| SimulationService (M2) | ScenarioProvider (M1) | e merr kopjen e skenarit per simulim |
+| AnalysisService (M3) | SimulationResultsProvider (M2) | i merr udhetimet per me i llogarit treguesit |
+| ComparisonService (M3) | SimulationResultsProvider (M2) | i merr te dhenat e dy simulimeve per krahasueshmerine |
+| ComparisonService (M3) | ScenarioProvider (M1) | i merr emrat e skenareve |
+| AnalysisTrigger (M3) | SimulationRunListener (M2) | njoftohet kur mbaron simulimi |
+
+Modulet e perdorin njeri-tjetrin vetem permes nderfaqeve, edhe varesite shkojne vetem M3 → M2 → M1.
 
 ## 5. Kontrolli i kerkeses
 
-- 10 klasa, te gjitha me atribute
-- cdo asociacion ka emer edhe multiplicitet ne te dy anet
-- trashegimi (Restriction → DirectionClosure, SpeedReduction), agregim (ScenarioComparison - KpiReport) dhe kompozim (Scenario - TrafficFlow, Restriction; SimulationRun - VehicleTrip)
-- konceptet e cdo moduli jane ne model (tabela ne pjesen 1)
+- klasat e te tre moduleve jane ne nje diagram te vetem (37 klasa, nderfaqe edhe enumeracione)
+- te gjitha asociacionet, agregimet edhe kompozimet kane multiplicitet ne te dy anet
+- trashegimi (Restriction), agregim (ScenarioComparison - KpiReport) edhe kompozim (Scenario - TrafficFlow, Restriction)
+- lidhjet ndermjet moduleve jane te vizatume ne diagram
