@@ -5,9 +5,9 @@ Bledar Terbunja (M1), Donat Mustafa (M2), Jon Kovaci (M3)
 
 Secili anëtar dokumenton diagramin e klasave, DeSCRIPTR-in dhe specifikimet e operacioneve për modulin e vet.
 
-- [M1 - Dizajni i skenarëve](m1-skenaret.md) (Bledar Terbunja)
-- [M2 - Simulimi dhe riprodhimi](m2-simulimi.md) (Donat Mustafa)
-- [M3 - Analiza dhe krahasimi](m3-analiza.md) (Jon Kovaci)
+- M1 - Dizajni i skenarëve (Bledar Terbunja)
+- M2 - Simulimi dhe riprodhimi (Donat Mustafa)
+- M3 - Analiza dhe krahasimi (Jon Kovaci)
 
 ## 1. Niveli i mesëm
 
@@ -42,26 +42,18 @@ Secili modul dokumenton para-kushtet dhe pas-kushtet e operacioneve për të pak
 
 ### Nga modeli konceptual te klasat
 
-Modeli konceptual i përmban klasat e të tre moduleve në një diagram, prandaj çdo klasë e modelit ka klasën me të njëjtin emër në dizajn. Në DDD u shtohen vetëm detajet: tipet, metodat private dhe paketa ku vendoset klasa.
+| Koncepti | Klasa në dizajn | Paketa |
+|---|---|---|
+| RoadSegment | RoadNetworkService | business.common |
+| Scenario | Scenario | business.scenarios |
+| TrafficFlow | TrafficFlow | business.scenarios |
+| Restriction, DirectionClosure, SpeedReduction | të njëjtat klasa | business.scenarios |
+| SimulationRun | SimulationRun | business.simulation |
+| VehicleTrip | rezultatet nga `iter_trip_records()` | business.simulation |
+| KpiReport | KpiReport | business.analysis |
+| ScenarioComparison | ScenarioComparison | business.analysis |
 
-| Klasat e modelit konceptual | Paketa |
-|---|---|
-| ScenarioController | presentation.scenarios |
-| ScenarioProvider, ScenarioService, Scenario, ScenarioStatus, TrafficFlow, Restriction, DirectionClosure, SpeedReduction, RestrictionFactory, ScenarioValidator | business.scenarios |
-| ScenarioRepository | data.scenarios |
-| SimulationController | presentation.simulation |
-| SimulationResultsProvider, SimulationService, SimulationRun, RunStatus, RunExecutor, SumoInputBuilder, SimulationEngine, SumoTraciEngine, RunEventPublisher, SimulationRunListener | business.simulation |
-| RunRepository | data.simulation |
-| AnalysisController | presentation.analysis |
-| AnalysisTrigger, AnalysisService, KpiCalculator, AverageSpeedCalculator, AverageTravelTimeCalculator, SegmentTimeCollector, KpiReport, AnalysisStatus, ComparisonService, ScenarioComparison, Comparability | business.analysis |
-| AnalysisRepository | data.analysis |
-
-Dy koncepte nuk janë klasa më vete në model:
-
-| Koncepti | Ku është në dizajn |
-|---|---|
-| RoadSegment | Vjen nga rrjeti rrugor (`RoadNetworkService` në business.common). Klasat ruajnë vetëm ID-në e segmentit (`origin_edge_id`, `destination_edge_id`, `segment_id`) |
-| VehicleTrip | `TripRecord`, që M2 e jep me `iter_trip_records()` |
+Klasat si kontrollerët, repository-t, RestrictionFactory dhe RunExecutor nuk janë në modelin konceptual, sepse i kemi shtuar për arsye teknike.
 
 ## 4. Arsyetimi
 
