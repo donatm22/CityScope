@@ -1,0 +1,256 @@
+# Kerkesa 2 - Dokumenti i arkitektures (SAD)
+
+**Projekti:** CityScope
+**Grupi:** Bledar Terbunja (M1), Donat Mustafa (M2), Jon Kovaci (M3)
+
+## 0. Modulet
+
+Sistemi i ka tre module, nje per secilin anetar te grupit:
+
+| Moduli | Anetari | Cka ben |
+|---|---|---|
+| M1 - Dizajni i skenareve (`scenarios`) | Bledar Terbunja | Krijimi i skenareve: rrjedhat e trafikut, mbylljet edhe uljet e shpejtesise, validimi |
+| M2 - Simulimi dhe riprodhimi (`simulation`) | Donat Mustafa | Ekzekutimi i skenarit ne SUMO edhe shfaqja e levizjes se automjeteve ne harten 3D |
+| M3 - Analiza dhe krahasimi (`analysis`) | Jon Kovaci | Llogaritja e treguesve (shpejtesia, koha e udhetimit) edhe krahasimi i skenareve |
+
+Autentifikimi, ngarkimi i rrjetit rrugor prej OSM, lidhja me bazen edhe konfigurimi nuk jane module. Keto jane ne paketen `common` dhe i bon i gjithe grupi bashk.
+
+## 1. Permbledhja e produktit
+
+### Vizioni
+
+CityScope esht nje aplikacion web qe e simulon trafikun ne qender te Prishtines. Perdoruesi mundet me pa ne harte 3D cka ndodh me trafikun nese mbyllet nje rruge ose ulet shpejtesia, para se kjo me ndodh ne realitet. Rrjetin rrugor e marrim prej OpenStreetMap dhe simulimin e bon SUMO.
+
+Shembulli jone kryesor: e krahasojme trafikun normal me rastin kur nje drejtim i Rruges Agim Ramadani mbyllet prej sekondes 60 deri te sekonda 540 e simulimit.
+
+### Palet e interesuara
+
+- **Planifikuesit e trafikut ne komune** - duan me dite ndikimin e mbylljeve para se me i miratu.
+- **Studentet dhe studiuesit** e inxhinierise se trafikut - e perdorin mjetin per studime.
+- **Qytetaret dhe shoferet** - perfitojne prej vendimeve ma te mira.
+- **Ekipi jone** - duhet me e perfundu projektin brenda semestrit.
+- **Mesimdhenesja** - e vlereson dokumentimin edhe kodin.
+
+### Tregu i synuar
+
+Komunat ne Kosove qe s'kane para per programe komerciale si PTV Vissim, edhe universitetet. CityScope perdor vetem softuer edhe te dhena falas.
+
+### Kerkesat funksionale
+
+| ID | Kerkesa | Moduli |
+|---|---|---|
+| FR-01 | Shfaqja e hartes 3D me rruget edhe ndertesat | common |
+| FR-02 | Zgjedhja e nje segmenti rrugor ne harte | M1 |
+| FR-03 | Krijimi, editimi dhe arkivimi i skenareve | M1 |
+| FR-04 | Shtimi i rrjedhave te trafikut | M1 |
+| FR-05 | Shtimi i mbylljeve dhe uljeve te shpejtesise | M1 |
+| FR-06 | Validimi i skenarit | M1 |
+| FR-07 | Ekzekutimi i skenarit ne SUMO me progres dhe anulim | M2 |
+| FR-08 | Riprodhimi i levizjes se automjeteve ne harte | M2 |
+| FR-09 | Llogaritja automatike e treguesve (KPI) | M3 |
+| FR-10 | Krahasimi i dy simulimeve | M3 |
+| FR-11 | Eksporti i krahasimit ne CSV | M3 |
+| FR-12 | Hyrja me perdorues dhe fjalekalim | common |
+
+### Kerkesat jofunksionale
+
+- **Performanca:** nje simulim prej 900 sekondash duhet me perfundu per ma pak se 2 minuta.
+- **Besueshmeria:** nese SUMO deshton, vetem ai simulim shenohet si i deshtuar, aplikacioni vazhdon me punu.
+- **Saktesia:** i njejti skenar jep te njejtat rezultate.
+- **Modifikueshmeria:** lloje te reja kufizimesh ose treguesish shtohen lehte.
+- **Perdorshmeria:** nje perdorues i ri e krijon nje skenar me mbyllje brenda 3 minutave.
+
+### Teknologjite
+
+Python me FastAPI (backend), SUMO me TraCI (simulimi), SQLite (baza e te dhenave), React (JavaScript) me MapLibre edhe deck.gl (harta 3D).
+
+## 2. Stili arkitekturor
+
+E kemi zgjedh **stilin shtresor** me tri shtresa. Nje shtrese e thirr vetem shtresen poshte saj. Modulet flasin me njeri-tjetrin vetem ne shtresen `business` dhe vetem permes nderfaqeve (interface).
+
+### 2.1 Pergjegjesite e shtresave
+
+| Shtresa | Pergjegjesite |
+|---|---|
+| presentation | Faqet web edhe kontrolleret REST. Merr kerkesat e perdoruesit, i dergon te `business` edhe e kthen pergjigjen. Nuk ka logjike te aplikacionit. |
+| business | Logjika e aplikacionit: skenaret, simulimi me SUMO, llogaritja e KPI-ve. Ketu jane nderfaqet ndermjet moduleve. |
+| data | Ruajtja edhe leximi i te dhenave ne SQLite edhe ne skedare. Vetem kjo shtrese e njeh bazen. |
+
+**Ku vendoset cdo modul:**
+
+| Moduli | presentation | business | data |
+|---|---|---|---|
+| M1 | ScenarioController, faqja e editimit te skenarit | ScenarioService, Scenario, RestrictionFactory, ScenarioValidator | ScenarioRepository |
+| M2 | SimulationController, faqja e simulimit dhe riprodhimit | SimulationService, RunExecutor, SumoTraciEngine, RunEventPublisher | RunRepository |
+| M3 | AnalysisController, faqja e krahasimit | AnalysisService, KpiCalculator, ComparisonService | AnalysisRepository |
+
+**Pse ky stil:** secili modul kalon neper te tria shtresat, keshtu cdo student e ka pjesen e vet ne secilen shtrese. Pjesa me SUMO mbetet e ndame prej nderfaqes se perdoruesit. Logjika mundet me u testu pa SUMO edhe pa shfletues.
+
+## 3. Modelet arkitekturore
+
+### 3.1 Modeli statik - diagrami i paketave
+
+![Diagrami i paketave](../diagrams/02-sad-paketat.drawio.svg)
+
+Nderfaqet ndermjet moduleve:
+
+| Nderfaqja | E ofron | E perdor | Operacionet |
+|---|---|---|---|
+| ScenarioProvider | M1 | M2, M3 | `get_snapshot(scenario_id)`, `get_summary(scenario_id)` |
+| SimulationResultsProvider | M2 | M3 | `get_run_info(run_id)`, `iter_trip_records(run_id)` |
+| SimulationRunListener | M3 (e implementon) | M2 (e thirr) | `on_run_finished(run)` |
+
+### 3.2 Modeli dinamik - diagrami i sekuences
+
+Analisti e ekzekuton skenarin me mbyllje. M2 e merr skenarin prej M1, e ekzekuton ne SUMO edhe kur mbaron e njofton M3. M3 i llogarit treguesit. Mandej Analisti e kerkon krahasimin me skenarin baze.
+
+![Diagrami i sekuences](../diagrams/03-sad-sekuenca.drawio.svg)
+
+### 3.3 Komponentet ne ekzekutim
+
+![Komponentet ne ekzekutim](../diagrams/05-sad-komponentet.drawio.svg)
+
+Perdoruesi punon me Faqen web, e cila i dergon kerkesat te API REST. API ia kalon kerkesen modulit qe duhet. Skenaret (M1) e lexojne Rrjetin rrugor per me kontrollu segmentet edhe i ruajne skenaret ne Baze. Simulimi (M2) e merr skenarin prej M1, i shkruan Skedaret e simulimit edhe e kontrollon procesin SUMO permes TraCI. SUMO e lexon Rrjetin rrugor edhe i shkruan rezultatet ne Skedaret e simulimit. Kur mbaron, M2 e njofton Analizen (M3), e cila i lexon rezultatet edhe i ruan raportet ne Baze.
+
+## 4. DeSCRIPTR
+
+Per secilin modul perdorim DeSCRIPTR si ne ligjeraten 4: **De** Dekompozimi, **S** Gjendjet dhe kalimet, **C** Bashkepunimet, **R** Pergjegjesite, **I** Nderfaqet, **P** Vetite, **R** Marredheniet.
+
+**De - Dekompozimi:** sistemi ndahet ne tre module (shih pjesen 0) edhe paketen `common`.
+
+| Moduli | Pergjegjesite |
+|---|---|
+| M1 Skenaret | Mban skenaret, rrjedhat edhe kufizimet. I validon skenaret edhe ua jep kopjen e skenarit moduleve tjera. |
+| M2 Simulimi | E kthen skenarin ne skedare SUMO, e ekzekuton simulimin ne sfond, i ruan rezultatet edhe i njofton degjuesit kur mbaron. |
+| M3 Analiza | I llogarit KPI-te pas cdo simulimi, i krahason dy simulime edhe e eksporton krahasimin. |
+| common | Rrjeti rrugor prej OSM, hyrja e perdoruesit, lidhja me bazen, konfigurimi. |
+
+Secili modul pershkruhet ne skedarin e vet:
+
+- [M1 - Dizajni i skenareve](descriptr-m1-skenaret.md) (Bledar Terbunja)
+- [M2 - Simulimi dhe riprodhimi](descriptr-m2-simulimi.md) (Donat Mustafa)
+- [M3 - Analiza dhe krahasimi](descriptr-m3-analiza.md) (Jon Kovaci)
+
+## 5. Atributet e cilesise - pema e dobise
+
+Skenaret jane te grupum sipas atributit te cilesise (profilit), si te AquaLush. Vleresimi esht (Rendesia, Veshtiresia), ku H = e larte, M = e mesme, L = e ulet.
+
+![Pema e dobise](../diagrams/04-pema-e-dobise.drawio.svg)
+
+| ID | Anetari | Atributi | Skenari | Vleresimi |
+|---|---|---|---|---|
+| QS-A1 | Bledar | Perdorshmeria | Nje perdorues i ri e krijon variantin me mbyllje brenda 3 minutash | (H, M) |
+| QS-A2 | Bledar | Modifikueshmeria | Shtimi i nje lloji te ri kufizimi (p.sh. mbyllje korsie) brenda 1 dite pune | (M, M) |
+| QS-A3 | Bledar | Saktesia | Nje skenar i pavlefshem nuk mundet kurre me u ekzekutu | (H, M) |
+| QS-B1 | Donat | Performanca | Simulimi 900 s perfundon brenda 120 s | (H, M) |
+| QS-B2 | Donat | Performanca | Riprodhimi ne harte punon me se paku 30 fps | (H, H) |
+| QS-B3 | Donat | Besueshmeria | Nese SUMO rrezohet, simulimi shenohet FAILED brenda 5 s edhe te tjeret vazhdojne | (H, M) |
+| QS-C1 | Jon | Saktesia | I njejti skenar i ekzekutum dy here jep te njejtat KPI | (H, M) |
+| QS-C2 | Jon | Performanca | KPI-te jane gati brenda 10 s mbas simulimit | (M, L) |
+| QS-C3 | Jon | Modifikueshmeria | Nje KPI i ri shtohet me nje klase te re | (M, L) |
+
+### 5.1 Pershkrimi i skenareve
+
+**Profili i performances**
+
+*Simulo 900 s brenda 120 s (QS-B1)* - Analisti e nis skenarin "Mbyllja e Agim Ramadanit" qe zgjat 900 s. Kerkesa pranohet menjehere, simulimi punon ne sfond edhe progresi shihet ne faqe. Simulimi perfundon brenda 120 sekondash.
+
+*Riprodhimi me 30 fps (QS-B2)* - Perdoruesi e hap riprodhimin e nje simulimi te perfunduar. Automjetet levizin ne harten 3D pa u ndal, me se paku 30 korniza ne sekonde.
+
+*KPI gati brenda 10 s (QS-C2)* - Nje simulim perfundon. Brenda 10 sekondash raporti KPI esht gati edhe perdoruesi e sheh kur e hap faqen e rezultateve.
+
+**Profili i besueshmerise**
+
+*SUMO rrezohet (QS-B3)* - Gjate nje simulimi procesi SUMO rrezohet. Brenda 5 sekondash ai simulim shenohet FAILED. Simulimet tjera edhe pjesa tjeter e aplikacionit vazhdojne me punu.
+
+**Profili i saktesise**
+
+*Skenar i pavlefshem nuk ekzekutohet (QS-A3)* - Perdoruesi e nis nje skenar qe hala esht DRAFT ose ka gabime. Simulimi nuk fillon, sepse M1 e jep kopjen e skenarit vetem kur esht READY.
+
+*Te njejtat KPI per te njejtin skenar (QS-C1)* - I njejti skenar ekzekutohet dy here me te njejten fare. Te dy raportet KPI kane vlera te njejta.
+
+**Profili i modifikueshmerise**
+
+*Shto lloj te ri kufizimi (QS-A2)* - Na duhet nje kufizim i ri, p.sh. mbyllja e nje korsie. Nje student e shton brenda 1 dite pune me nje klase te re edhe nje rresht ne `RestrictionFactory`.
+
+*Shto KPI te ri (QS-C3)* - Na duhet nje tregues i ri, p.sh. gjatesia e radhes. Shtohet nje klase e re qe implementon `KpiCalculator`, pa ndryshu klasat qe jane.
+
+**Profili i perdorshmerise**
+
+*Krijo variantin brenda 3 min (QS-A1)* - Nje perdorues i ri, pa trajnim, e krijon variantin "Mbyllja e Agim Ramadanit" prej skenarit baze brenda 3 minutave.
+
+### 5.2 Skenari i detajum: QS-B1
+
+| | |
+|---|---|
+| Burimi | Analisti |
+| Stimuli | Kerkon ekzekutimin e skenarit "Mbyllja e Agim Ramadanit" (900 s) |
+| Artefakti | Moduli M2 |
+| Mjedisi | Punim normal, laptop me 8 GB RAM |
+| Pergjigja | Kerkesa pranohet menjehere, simulimi ekzekutohet ne sfond edhe progresi shfaqet ne faqe |
+| Masa | Simulimi perfundon brenda 120 sekondash |
+
+Per me e arrit kete, simulimi ekzekutohet ne sfond edhe progresi perditesohet cdo 10 sekonda simulimi, jo ne cdo hap.
+
+## 6. Hartimi ndermjet modeleve
+
+### 6.1 Perdorimi ndermjet moduleve
+
+Tabela tregon cka perdor cdo modul (rreshti) prej moduleve tjera (kolona).
+
+| | M1 Skenaret | M2 Simulimi | M3 Analiza | common |
+|---|---|---|---|---|
+| **M1 Skenaret** | | | | RoadNetworkService |
+| **M2 Simulimi** | ScenarioProvider | | | RoadNetworkService |
+| **M3 Analiza** | ScenarioProvider | SimulationResultsProvider, RunEventPublisher (implementon SimulationRunListener) | | |
+
+M1 s'perdor asnje modul tjeter, M2 perdor vetem M1, edhe M3 perdor M1 dhe M2. Pra varesite shkojne vetem ne nje drejtim edhe nuk ka cikle.
+
+### 6.2 Konceptet dhe modulet
+
+| Koncepti (modeli konceptual) | Moduli | Komponenti |
+|---|---|---|
+| RoadSegment | common | RoadNetworkService |
+| Scenario, TrafficFlow, Restriction | M1 | ScenarioService, Scenario |
+| SimulationRun, VehicleTrip | M2 | SimulationService, SimulationRun |
+| KpiReport, ScenarioComparison | M3 | AnalysisService, ComparisonService |
+
+Konceptet e modelit konceptual ndahen ne tre grupe edhe secili grup bohet nje modul: konceptet e krijimit te skenarit shkojne te M1, konceptet e ekzekutimit te M2 edhe konceptet e rezultateve te M3. Lidhjet ndermjet koncepteve te moduleve te ndryshme bohen nderfaqe, p.sh. lidhja Scenario - SimulationRun bohet nderfaqja `ScenarioProvider`.
+
+### 6.3 Komponentet ne ekzekutim dhe modulet
+
+| Komponenti ne ekzekutim | Modulet edhe ruajtjet |
+|---|---|
+| Faqja web | Faqet React ne `frontend/src` (scenarios, simulation, analysis, shared) |
+| API REST | `presentation`: ScenarioController, SimulationController, AnalysisController, AuthController |
+| Skenaret (M1) | `business.scenarios` edhe `data.scenarios` |
+| Simulimi (M2) | `business.simulation` edhe `data.simulation` |
+| Analiza (M3) | `business.analysis` edhe `data.analysis` |
+| SUMO | Programi SUMO, i nisur prej `SumoTraciEngine` |
+| Baza e te dhenave | Skedari SQLite, perdoret vetem permes shtreses `data` |
+| Rrjeti rrugor | Skedari `.net.xml` i krijum prej OSM, lexohet prej `RoadNetworkService` (common) |
+| Skedaret e simulimit | Dosja e cdo simulimi: skedaret hyres prej `SumoInputBuilder` edhe rezultatet e SUMO-s |
+
+## 7. Arsyetimi
+
+**Problemi:** na duhet nje aplikacion qe i krijon skenaret e trafikut, i ekzekuton ne SUMO, i shfaq ne 3D edhe i krahason, i ndertum prej tre studenteve brenda nje semestri.
+
+**Kufizimet:** duhet me perdor OSM edhe SUMO, programim te orientum ne objekte edhe nje prej stileve te pranuara.
+
+**Alternativat qe i shqyrtuam:**
+- **Pipe-and-filter** - i pershtatshem per ekzekutimin e simulimit, por jo per pjesen ku perdoruesi i krijon skenaret ne harte.
+- **Event-driven** - do te kerkonte nje sistem mesazhesh, qe esht shume per projektin tone. Kemi vetem nje ngjarje (simulimi mbaroi), prandaj e perdorim modelin Observer.
+- **Shared-data** - modulet do te lidheshin permes tabelave te perbashketa, pa nderfaqe te qarta.
+
+**Pse stili shtresor:** esht i thjeshte, i njohur per ne, i jep cdo studenti pune ne cdo shtrese edhe i mban modulet te ndame permes nderfaqeve.
+
+**Parimet e dizajnit (ligjerata 4):**
+- **Modulariteti dhe modulet e vogla** - tre module te ndame, secili me nje pune te qarte.
+- **Fshehja e informacionit** - modulet shohin vetem nderfaqet (`ScenarioProvider`, `SimulationResultsProvider`), jo klasat e brendshme ose tabelat e njeri-tjetrit. P.sh. M2 e merr nje kopje te skenarit, jo vete skenarin.
+- **Percimi i ulet (low coupling)** - varesite shkojne vetem M3 → M2 → M1, pa cikle. M2 nuk e njeh M3, vetem nderfaqen `SimulationRunListener`.
+- **Kohezioni i larte** - gjithcka per skenaret esht ne M1, gjithcka per SUMO ne M2, gjithcka per KPI ne M3.
+- **Privilegji ma i vogel** - vetem shtresa `data` e prek bazen edhe vetem M2 e prek SUMO-n.
+- **Thjeshtesia** - stili shtresor edhe Observer ne vend te nje sistemi mesazhesh.
+- **Dizajni me riperdorim** - e riperdorim SUMO, OpenStreetMap, MapLibre edhe deck.gl ne vend qe me i shkru vete.
+- **Ndryshueshmeria** - Factory (kufizimet) edhe Strategy (KPI-te) e bojne te lehte me shtu lloje te reja pa ndryshu kodin qe esht.
+- **Realizueshmeria** - te gjitha mjetet jane falas edhe mjaftojne per tre studente ne nje semester.
