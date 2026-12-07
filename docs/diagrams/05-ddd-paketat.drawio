@@ -1,0 +1,70 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="ddd-packages" name="Paketat">
+    <mxGraphModel grid="1" gridSize="10" page="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="column-0" value="Përbashkët" style="rounded=1;arcSize=20;whiteSpace=wrap;html=1;fillColor=none;strokeColor=none;fontColor=#334155;fontSize=13;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="162" y="10" width="109" height="27" as="geometry"/>
+        </mxCell>
+        <mxCell id="column-1" value="M1" style="rounded=1;arcSize=20;whiteSpace=wrap;html=1;fillColor=none;strokeColor=none;fontColor=#334155;fontSize=13;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="281" y="10" width="109" height="27" as="geometry"/>
+        </mxCell>
+        <mxCell id="column-2" value="M2" style="rounded=1;arcSize=20;whiteSpace=wrap;html=1;fillColor=none;strokeColor=none;fontColor=#334155;fontSize=13;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="400" y="10" width="109" height="27" as="geometry"/>
+        </mxCell>
+        <mxCell id="column-3" value="M3" style="rounded=1;arcSize=20;whiteSpace=wrap;html=1;fillColor=none;strokeColor=none;fontColor=#334155;fontSize=13;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="519" y="10" width="109" height="27" as="geometry"/>
+        </mxCell>
+        <mxCell id="layer-0" value="presentation" style="rounded=1;arcSize=20;whiteSpace=wrap;html=1;fillColor=#dbeafe;strokeColor=#93c5fd;fontColor=#172554;fontSize=15;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="12" y="44" width="140" height="38" as="geometry"/>
+        </mxCell>
+        <mxCell id="presentation-common" value="common" style="rounded=1;arcSize=20;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#cbd5e1;fontColor=#1e293b;fontSize=14;fontStyle=0;" vertex="1" parent="1">
+          <mxGeometry x="162" y="44" width="109" height="38" as="geometry"/>
+        </mxCell>
+        <mxCell id="presentation-scenarios" value="scenarios" style="rounded=1;arcSize=20;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#cbd5e1;fontColor=#1e293b;fontSize=14;fontStyle=0;" vertex="1" parent="1">
+          <mxGeometry x="281" y="44" width="109" height="38" as="geometry"/>
+        </mxCell>
+        <mxCell id="presentation-simulation" value="simulation" style="rounded=1;arcSize=20;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#cbd5e1;fontColor=#1e293b;fontSize=14;fontStyle=0;" vertex="1" parent="1">
+          <mxGeometry x="400" y="44" width="109" height="38" as="geometry"/>
+        </mxCell>
+        <mxCell id="presentation-analysis" value="analysis" style="rounded=1;arcSize=20;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#cbd5e1;fontColor=#1e293b;fontSize=14;fontStyle=0;" vertex="1" parent="1">
+          <mxGeometry x="519" y="44" width="109" height="38" as="geometry"/>
+        </mxCell>
+        <mxCell id="layer-1" value="business" style="rounded=1;arcSize=20;whiteSpace=wrap;html=1;fillColor=#dbeafe;strokeColor=#93c5fd;fontColor=#172554;fontSize=15;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="12" y="94" width="140" height="38" as="geometry"/>
+        </mxCell>
+        <mxCell id="business-common" value="common" style="rounded=1;arcSize=20;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#cbd5e1;fontColor=#1e293b;fontSize=14;fontStyle=0;" vertex="1" parent="1">
+          <mxGeometry x="162" y="94" width="109" height="38" as="geometry"/>
+        </mxCell>
+        <mxCell id="business-scenarios" value="scenarios" style="rounded=1;arcSize=20;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#cbd5e1;fontColor=#1e293b;fontSize=14;fontStyle=0;" vertex="1" parent="1">
+          <mxGeometry x="281" y="94" width="109" height="38" as="geometry"/>
+        </mxCell>
+        <mxCell id="business-simulation" value="simulation" style="rounded=1;arcSize=20;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#cbd5e1;fontColor=#1e293b;fontSize=14;fontStyle=0;" vertex="1" parent="1">
+          <mxGeometry x="400" y="94" width="109" height="38" as="geometry"/>
+        </mxCell>
+        <mxCell id="business-analysis" value="analysis" style="rounded=1;arcSize=20;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#cbd5e1;fontColor=#1e293b;fontSize=14;fontStyle=0;" vertex="1" parent="1">
+          <mxGeometry x="519" y="94" width="109" height="38" as="geometry"/>
+        </mxCell>
+        <mxCell id="layer-2" value="data" style="rounded=1;arcSize=20;whiteSpace=wrap;html=1;fillColor=#dbeafe;strokeColor=#93c5fd;fontColor=#172554;fontSize=15;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="12" y="144" width="140" height="38" as="geometry"/>
+        </mxCell>
+        <mxCell id="data-common" value="common" style="rounded=1;arcSize=20;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#cbd5e1;fontColor=#1e293b;fontSize=14;fontStyle=0;" vertex="1" parent="1">
+          <mxGeometry x="162" y="144" width="109" height="38" as="geometry"/>
+        </mxCell>
+        <mxCell id="data-scenarios" value="scenarios" style="rounded=1;arcSize=20;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#cbd5e1;fontColor=#1e293b;fontSize=14;fontStyle=0;" vertex="1" parent="1">
+          <mxGeometry x="281" y="144" width="109" height="38" as="geometry"/>
+        </mxCell>
+        <mxCell id="data-simulation" value="simulation" style="rounded=1;arcSize=20;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#cbd5e1;fontColor=#1e293b;fontSize=14;fontStyle=0;" vertex="1" parent="1">
+          <mxGeometry x="400" y="144" width="109" height="38" as="geometry"/>
+        </mxCell>
+        <mxCell id="data-analysis" value="analysis" style="rounded=1;arcSize=20;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#cbd5e1;fontColor=#1e293b;fontSize=14;fontStyle=0;" vertex="1" parent="1">
+          <mxGeometry x="519" y="144" width="109" height="38" as="geometry"/>
+        </mxCell>
+        <mxCell id="config" value="config" style="rounded=1;arcSize=20;whiteSpace=wrap;html=1;fillColor=#dbeafe;strokeColor=#93c5fd;fontColor=#172554;fontSize=15;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="12" y="196" width="140" height="32" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
