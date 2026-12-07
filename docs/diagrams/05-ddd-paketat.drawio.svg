@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="240" viewBox="0 0 640 240" role="img" aria-labelledby="title desc">
+  <title id="title">Paketat e CityScope</title>
+  <desc id="desc">Shtresat presentation, business dhe data kanë secila paketat common, scenarios, simulation dhe analysis. Config është paketë më vete.</desc>
+  <rect width="640" height="240" rx="10" fill="#ffffff"/>
+  <g font-family="Arial, sans-serif" text-anchor="middle" dominant-baseline="central">
+    <text x="216.5" y="23.5" fill="#334155" font-size="13" font-weight="bold">Përbashkët</text>
+    <text x="335.5" y="23.5" fill="#334155" font-size="13" font-weight="bold">M1</text>
+    <text x="454.5" y="23.5" fill="#334155" font-size="13" font-weight="bold">M2</text>
+    <text x="573.5" y="23.5" fill="#334155" font-size="13" font-weight="bold">M3</text>
+    <rect x="12" y="44" width="140" height="38" rx="7" fill="#dbeafe" stroke="#93c5fd"/>
+    <text x="82" y="63" fill="#172554" font-size="15" font-weight="bold">presentation</text>
+    <rect x="162" y="44" width="109" height="38" rx="7" fill="#f1f5f9" stroke="#cbd5e1"/>
+    <text x="216.5" y="63" fill="#1e293b" font-size="14" font-weight="normal">common</text>
+    <rect x="281" y="44" width="109" height="38" rx="7" fill="#f1f5f9" stroke="#cbd5e1"/>
+    <text x="335.5" y="63" fill="#1e293b" font-size="14" font-weight="normal">scenarios</text>
+    <rect x="400" y="44" width="109" height="38" rx="7" fill="#f1f5f9" stroke="#cbd5e1"/>
+    <text x="454.5" y="63" fill="#1e293b" font-size="14" font-weight="normal">simulation</text>
+    <rect x="519" y="44" width="109" height="38" rx="7" fill="#f1f5f9" stroke="#cbd5e1"/>
+    <text x="573.5" y="63" fill="#1e293b" font-size="14" font-weight="normal">analysis</text>
+    <rect x="12" y="94" width="140" height="38" rx="7" fill="#dbeafe" stroke="#93c5fd"/>
+    <text x="82" y="113" fill="#172554" font-size="15" font-weight="bold">business</text>
+    <rect x="162" y="94" width="109" height="38" rx="7" fill="#f1f5f9" stroke="#cbd5e1"/>
+    <text x="216.5" y="113" fill="#1e293b" font-size="14" font-weight="normal">common</text>
+    <rect x="281" y="94" width="109" height="38" rx="7" fill="#f1f5f9" stroke="#cbd5e1"/>
+    <text x="335.5" y="113" fill="#1e293b" font-size="14" font-weight="normal">scenarios</text>
+    <rect x="400" y="94" width="109" height="38" rx="7" fill="#f1f5f9" stroke="#cbd5e1"/>
+    <text x="454.5" y="113" fill="#1e293b" font-size="14" font-weight="normal">simulation</text>
+    <rect x="519" y="94" width="109" height="38" rx="7" fill="#f1f5f9" stroke="#cbd5e1"/>
+    <text x="573.5" y="113" fill="#1e293b" font-size="14" font-weight="normal">analysis</text>
+    <rect x="12" y="144" width="140" height="38" rx="7" fill="#dbeafe" stroke="#93c5fd"/>
+    <text x="82" y="163" fill="#172554" font-size="15" font-weight="bold">data</text>
+    <rect x="162" y="144" width="109" height="38" rx="7" fill="#f1f5f9" stroke="#cbd5e1"/>
+    <text x="216.5" y="163" fill="#1e293b" font-size="14" font-weight="normal">common</text>
+    <rect x="281" y="144" width="109" height="38" rx="7" fill="#f1f5f9" stroke="#cbd5e1"/>
+    <text x="335.5" y="163" fill="#1e293b" font-size="14" font-weight="normal">scenarios</text>
+    <rect x="400" y="144" width="109" height="38" rx="7" fill="#f1f5f9" stroke="#cbd5e1"/>
+    <text x="454.5" y="163" fill="#1e293b" font-size="14" font-weight="normal">simulation</text>
+    <rect x="519" y="144" width="109" height="38" rx="7" fill="#f1f5f9" stroke="#cbd5e1"/>
+    <text x="573.5" y="163" fill="#1e293b" font-size="14" font-weight="normal">analysis</text>
+    <rect x="12" y="196" width="140" height="32" rx="7" fill="#dbeafe" stroke="#93c5fd"/>
+    <text x="82" y="212" fill="#172554" font-size="15" font-weight="bold">config</text>
+  </g>
+</svg>
