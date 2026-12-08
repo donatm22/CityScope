@@ -20,6 +20,14 @@ class ScenarioComparison:
     segment_deltas: dict[str, float] = field(default_factory=dict)
     id: int | None = None
 
+    def percent_change(self, kpi: str) -> float | None:
+        """Return the change of a KPI in percent, or None if the baseline is 0."""
+
+        baseline = self.baseline.values[kpi]
+        if baseline == 0:
+            return None
+        return 100 * self.deltas[kpi] / baseline
+
     def most_affected_segments(self, n: int) -> list[str]:
         """Return up to ``n`` segments that became slower, the slowest first.
 
