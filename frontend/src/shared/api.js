@@ -1,0 +1,48 @@
+/** An error answer from the backend. `status` is 0 if there was no answer. */
+export class ApiError extends Error {
+  constructor(status, message) {
+    super(message)
+    this.name = 'ApiError'
+    this.status = status
+  }
+}
+
+export function apiGet(path) {
+  return request('GET', path)
+}
+
+export function apiPost(path, body) {
+  return request('POST', path, body)
+}
+
+/** Call `/api` + path and return the JSON answer, or throw an ApiError. */
+async function request(method, path, body) {
+  const options = { method }
+  if (body !== undefined) {
+    options.headers = { 'Content-Type': 'application/json' }
+    options.body = JSON.stringify(body)
+  }
+
+  let response
+  try {
+    response = await fetch(`/api${path}`, options)
+  } catch {
+    throw new ApiError(0, 'Serveri nuk u gjet')
+  }
+  if (!response.ok) {
+    throw new ApiError(response.status, await errorMessage(response))
+  }
+  return response.status === 204 ? null : response.json()
+}
+
+async function errorMessage(response) {
+  try {
+    const { detail } = await response.json()
+    if (typeof detail === 'string') return detail
+    // FastAPI sends a list when the request has invalid fields.
+    if (Array.isArray(detail)) return detail.map((item) => item.msg).join(', ')
+  } catch {
+    // The answer is not JSON, for example when the backend is not running.
+  }
+  return `Gabim ne server (${response.status})`
+}
