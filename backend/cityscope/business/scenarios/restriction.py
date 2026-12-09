@@ -11,3 +11,13 @@ class Restriction:
     start_s: int
     end_s: int
     reason: str
+
+
+@dataclass(frozen=True)
+class DirectionClosure(Restriction):
+    exempt_classes: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True)
+class SpeedReduction(Restriction):
+    new_speed_limit_kmh: float
