@@ -50,4 +50,9 @@ def test_tables_are_created_when_the_app_starts(tmp_path: Path) -> None:
     with closing(database.connect()) as connection:
         rows = connection.execute("SELECT name FROM sqlite_master").fetchall()
     tables = {name for (name,) in rows}
-    assert {"kpi_reports", "scenario_comparisons", "simulation_runs"} <= tables
+    assert {
+        "kpi_reports",
+        "scenario_comparisons",
+        "scenarios",
+        "simulation_runs",
+    } <= tables
