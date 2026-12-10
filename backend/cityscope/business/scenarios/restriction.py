@@ -12,6 +12,9 @@ class Restriction:
     end_s: int
     reason: str
 
+    def is_active_at(self, time_s: int) -> bool:
+        return self.start_s <= time_s < self.end_s
+
 
 @dataclass(frozen=True)
 class DirectionClosure(Restriction):
