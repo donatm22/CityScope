@@ -1,5 +1,6 @@
 import { MVTLayer } from '@deck.gl/geo-layers'
 import { MapboxOverlay } from '@deck.gl/mapbox'
+import mvtWorkerUrl from '@loaders.gl/mvt/mvt-worker.js?url'
 import { buildingHeight } from './buildingHeight.js'
 
 const roadWidths = {
@@ -36,7 +37,9 @@ export function addOsmOverlay(map, onError) {
         minZoom: 13,
         maxRequests: 4,
         maxCacheSize: 64,
-        loadOptions: { mvt: { layers: ['transportation', 'building'] } },
+        loadOptions: {
+          mvt: { layers: ['transportation', 'building'], workerUrl: mvtWorkerUrl },
+        },
         onTileError: onError,
         filled: true,
         extruded: true,

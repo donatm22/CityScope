@@ -20,6 +20,7 @@ export default function CityMap() {
 
   useEffect(() => {
     let map
+    let active = true
     try {
       map = new Map({
         container: container.current,
@@ -46,9 +47,12 @@ export default function CityMap() {
         setReady(true)
       })
     } catch {
-      setError('Harta nuk mund të hapet. Kontrolloni mbështetjen për WebGL.')
+      queueMicrotask(() => {
+        if (active) setError('Harta nuk mund të hapet. Kontrolloni mbështetjen për WebGL.')
+      })
     }
     return () => {
+      active = false
       mapRef.current = null
       map?.remove()
     }
@@ -56,7 +60,7 @@ export default function CityMap() {
 
   function togglePitch() {
     const map = mapRef.current
-    if (map) map.easeTo({ pitch: map.getPitch() > 0 ? 0 : initialView.pitch })
+    if (map) map.easeTo({ pitch: map.getPitch() > 1 ? 0 : initialView.pitch })
   }
 
   function retry() {
