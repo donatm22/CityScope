@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Map } from 'maplibre-gl'
+import { Map, NavigationControl } from 'maplibre-gl'
 import { addOsmOverlay } from './osmOverlay.js'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import './CityMap.css'
@@ -13,6 +13,7 @@ const initialView = {
 
 export default function CityMap() {
   const container = useRef(null)
+  const mapRef = useRef(null)
   const [ready, setReady] = useState(false)
   const [error, setError] = useState('')
   const [attempt, setAttempt] = useState(0)
@@ -24,7 +25,16 @@ export default function CityMap() {
         container: container.current,
         style: 'https://tiles.openfreemap.org/styles/positron',
         ...initialView,
+        maxPitch: 70,
+        locale: {
+          'Map.Title': 'Hartë interaktive',
+          'NavigationControl.ZoomIn': 'Zmadho',
+          'NavigationControl.ZoomOut': 'Zvogëlo',
+          'NavigationControl.ResetBearing': 'Rivendos drejtimin',
+        },
       })
+      mapRef.current = map
+      map.addControl(new NavigationControl({ visualizePitch: true }), 'top-right')
       map.on('error', () => setError('Disa të dhëna të hartës nuk u ngarkuan.'))
       map.once('load', () => {
         const reportOverlayError = () => setError('Detajet e hartës nuk u ngarkuan plotësisht.')
@@ -38,8 +48,16 @@ export default function CityMap() {
     } catch {
       setError('Harta nuk mund të hapet. Kontrolloni mbështetjen për WebGL.')
     }
-    return () => map?.remove()
+    return () => {
+      mapRef.current = null
+      map?.remove()
+    }
   }, [attempt])
+
+  function togglePitch() {
+    const map = mapRef.current
+    if (map) map.easeTo({ pitch: map.getPitch() > 0 ? 0 : initialView.pitch })
+  }
 
   function retry() {
     setError('')
@@ -49,7 +67,14 @@ export default function CityMap() {
 
   return (
     <section aria-label="Hartë interaktive">
-      <div ref={container} className="city-map" />
+      <div className="city-map-frame">
+        <div ref={container} className="city-map" />
+        {ready && (
+          <button className="city-map-pitch" type="button" onClick={togglePitch}>
+            Ndrysho pjerrësinë
+          </button>
+        )}
+      </div>
       {!ready && !error && <p role="status">Duke ngarkuar hartën…</p>}
       {error && (
         <div className="city-map-feedback">

@@ -1,9 +1,31 @@
+.city-map-frame {
+  position: relative;
+}
+
 .city-map {
   width: 100%;
-  height: 65vh;
-  min-height: 320px;
+  height: clamp(280px, 68svh, 720px);
   border-radius: 8px;
   background: var(--accent-bg);
+}
+
+.city-map-pitch {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  min-height: 36px;
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--text-strong);
+  font: inherit;
+  cursor: pointer;
+}
+
+.city-map-pitch:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .city-map-feedback {
