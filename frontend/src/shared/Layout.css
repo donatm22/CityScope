@@ -1,0 +1,40 @@
+.layout-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 32px;
+  padding: 12px 24px;
+  border-bottom: 1px solid var(--border);
+}
+
+.layout-brand {
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+.layout-nav {
+  display: flex;
+  gap: 4px;
+}
+
+.layout-nav a {
+  padding: 6px 12px;
+  border-radius: 6px;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.layout-nav a:hover {
+  color: var(--text-strong);
+}
+
+.layout-nav a.active {
+  background: var(--accent-bg);
+  color: var(--accent);
+}
+
+.layout-main {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 32px 24px;
+}
