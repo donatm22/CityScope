@@ -3,13 +3,25 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
+from cityscope.business.analysis import AnalysisService, ComparisonService
+from cityscope.business.scenarios import ScenarioProvider
+from cityscope.business.simulation import SimulationResultsProvider
 from cityscope.data.analysis import AnalysisRepository
 from cityscope.data.database import Database
+from cityscope.presentation.analysis import AnalysisController
 from cityscope.presentation.health import router as health_router
 
 
-def create_app(database: Database) -> FastAPI:
-    """Build the application and connect its modules."""
+def create_app(
+    database: Database,
+    scenarios: ScenarioProvider | None = None,
+    results: SimulationResultsProvider | None = None,
+) -> FastAPI:
+    """Build the application and connect its modules.
+
+    The analysis endpoints need both providers, so they are left out until the
+    scenarios (M1) and simulation (M2) modules are passed in.
+    """
 
     analysis_repository = AnalysisRepository(database.connect)
 
@@ -21,6 +33,12 @@ def create_app(database: Database) -> FastAPI:
 
     app = FastAPI(title="CityScope", lifespan=lifespan)
     app.include_router(health_router)
+    if scenarios is not None and results is not None:
+        analysis = AnalysisService(results, analysis_repository)
+        comparisons = ComparisonService(
+            analysis, results, scenarios, analysis_repository
+        )
+        app.include_router(AnalysisController(analysis, comparisons).router)
     return app
 
 
