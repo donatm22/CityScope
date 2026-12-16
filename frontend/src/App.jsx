@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
 import AnalysisPage from './analysis/AnalysisPage.jsx'
+import LoginPage from './auth/LoginPage.jsx'
 import ScenariosPage from './scenarios/ScenariosPage.jsx'
 import Layout from './shared/Layout.jsx'
 import NotFoundPage from './shared/NotFoundPage.jsx'
@@ -22,6 +23,7 @@ function App() {
           } />
           <Route path="simulation" element={<SimulationPage />} />
           <Route path="analysis" element={<AnalysisPage />} />
+          <Route path="login" element={<LoginPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Routes>
