@@ -1,9 +1,12 @@
+import { lazy, Suspense } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
 import AnalysisPage from './analysis/AnalysisPage.jsx'
 import ScenariosPage from './scenarios/ScenariosPage.jsx'
 import Layout from './shared/Layout.jsx'
 import NotFoundPage from './shared/NotFoundPage.jsx'
 import SimulationPage from './simulation/SimulationPage.jsx'
+
+const MapPage = lazy(() => import('./map/MapPage.jsx'))
 
 function App() {
   return (
@@ -12,6 +15,11 @@ function App() {
         <Route element={<Layout />}>
           <Route index element={<Navigate to="/scenarios" replace />} />
           <Route path="scenarios" element={<ScenariosPage />} />
+          <Route path="map" element={
+            <Suspense fallback={<p role="status">Duke ngarkuar hartën…</p>}>
+              <MapPage />
+            </Suspense>
+          } />
           <Route path="simulation" element={<SimulationPage />} />
           <Route path="analysis" element={<AnalysisPage />} />
           <Route path="*" element={<NotFoundPage />} />
