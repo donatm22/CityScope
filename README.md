@@ -22,6 +22,25 @@ Per me ekzekutu testet nga folderi `backend`, perdor
 
 Te dhenat ruhen ne `backend/cityscope.db`. Per nje skedar tjeter, vendose rrugen ne variablen `CITYSCOPE_DB`.
 
+### Hyrja ne API (FR-12)
+
+Nga folderi `backend`, krijo nje llogari me
+`.\.venv\Scripts\python.exe -m cityscope.create_user emri-perdoruesit`. Fjalekalimi
+kerkohet ne terminal dhe ruhet si hash Argon2id. Emrat e perdoruesve krahasohen
+pa dallim mes shkronjave te medha dhe te vogla.
+
+Vendose `CITYSCOPE_AUTH_SECRET` ne mjedisin e serverit para se te niset.
+Perdor nje celes te rastesishem prej se paku 32 bajtesh. Mund ta gjenerosh me
+`python -c "import secrets; print(secrets.token_urlsafe(32))"`. Mbaje te njejtin
+celes ne cdo proces te te njejtit server.
+
+- `POST /api/auth/login` pranon JSON me `username` dhe `password`. Kthen
+  `access_token` dhe `token_type`. Tokeni skadon pas 30 minutash.
+- `GET /api/auth/me` pranon `Authorization: Bearer <access_token>` dhe kthen
+  identifikuesin dhe emrin e perdoruesit.
+
+Per vendosje publike, perdor HTTPS dhe kufizo tentimet e hyrjes ne proxy.
+
 ## Frontend
 
 Duhet Node 22.22 ose me i ri. Nise backend-in, pastaj nga folderi kryesor i projektit ekzekuto ne nje terminal tjeter
