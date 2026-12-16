@@ -8,6 +8,7 @@ from cityscope.business.scenarios import ScenarioProvider
 from cityscope.business.simulation import SimulationResultsProvider
 from cityscope.data.analysis import AnalysisRepository
 from cityscope.data.database import Database
+from cityscope.data.simulation import RunRepository
 from cityscope.presentation.analysis import AnalysisController
 from cityscope.presentation.health import router as health_router
 
@@ -24,11 +25,13 @@ def create_app(
     """
 
     analysis_repository = AnalysisRepository(database.connect)
+    run_repository = RunRepository(database.connect)
 
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
         # Each module with a repository creates its tables here.
         analysis_repository.create_tables()
+        run_repository.create_tables()
         yield
 
     app = FastAPI(title="CityScope", lifespan=lifespan)
