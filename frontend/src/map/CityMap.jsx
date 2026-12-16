@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Map } from 'maplibre-gl'
+import { addOsmOverlay } from './osmOverlay.js'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import './CityMap.css'
 
@@ -25,7 +26,15 @@ export default function CityMap() {
         ...initialView,
       })
       map.on('error', () => setError('Disa të dhëna të hartës nuk u ngarkuan.'))
-      map.once('load', () => setReady(true))
+      map.once('load', () => {
+        const reportOverlayError = () => setError('Detajet e hartës nuk u ngarkuan plotësisht.')
+        try {
+          addOsmOverlay(map, reportOverlayError)
+        } catch {
+          reportOverlayError()
+        }
+        setReady(true)
+      })
     } catch {
       setError('Harta nuk mund të hapet. Kontrolloni mbështetjen për WebGL.')
     }
