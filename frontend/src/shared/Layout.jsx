@@ -11,6 +11,7 @@ function Layout() {
           <NavLink to="/map">Harta</NavLink>
           <NavLink to="/simulation">Simulimi</NavLink>
           <NavLink to="/analysis">Analiza</NavLink>
+          <NavLink to="/login">Hyr</NavLink>
         </nav>
       </header>
       <main className="layout-main">

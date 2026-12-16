@@ -1,0 +1,58 @@
+.login-panel {
+  max-width: 380px;
+  margin: clamp(0px, 6vh, 64px) auto;
+  padding: clamp(16px, 5vw, 32px);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.login-form,
+.login-field {
+  display: grid;
+  gap: 6px;
+}
+
+.login-form {
+  gap: 16px;
+}
+
+.login-field label {
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+.login-password {
+  display: flex;
+  gap: 8px;
+}
+
+.login-form input,
+.login-form button {
+  min-height: 44px;
+  box-sizing: border-box;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--text-strong);
+  font: inherit;
+}
+
+.login-form input {
+  width: 100%;
+  min-width: 0;
+}
+
+.login-form :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.login-form .login-submit {
+  background: var(--accent-bg);
+  color: var(--accent);
+}
+
+.login-submit:disabled {
+  opacity: 0.65;
+}
