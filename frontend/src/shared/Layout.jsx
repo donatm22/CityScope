@@ -8,6 +8,7 @@ function Layout() {
         <span className="layout-brand">CityScope</span>
         <nav className="layout-nav" aria-label="Faqet">
           <NavLink to="/scenarios">Skenaret</NavLink>
+          <NavLink to="/map">Harta</NavLink>
           <NavLink to="/simulation">Simulimi</NavLink>
           <NavLink to="/analysis">Analiza</NavLink>
         </nav>
