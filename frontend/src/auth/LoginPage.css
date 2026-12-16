@@ -21,6 +21,16 @@
   color: var(--text-strong);
 }
 
+.login-field [role="alert"] {
+  margin: 0;
+  color: var(--text-strong);
+  font-size: 0.875rem;
+}
+
+.login-form input[aria-invalid="true"] {
+  border-color: var(--text-strong);
+}
+
 .login-password {
   display: flex;
   gap: 8px;
