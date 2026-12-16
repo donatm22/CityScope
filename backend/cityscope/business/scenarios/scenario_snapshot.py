@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from .restriction import Restriction
+from .restriction import DirectionClosure, Restriction, SpeedReduction
 from .traffic_flow import TrafficFlow
 
 
@@ -17,4 +17,4 @@ class ScenarioSnapshot:
     duration_s: int
     seed: int
     traffic_flows: tuple[TrafficFlow, ...]
-    restrictions: tuple[Restriction, ...]
+    restrictions: tuple[SpeedReduction | Restriction | DirectionClosure, ...]
