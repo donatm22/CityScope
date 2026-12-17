@@ -59,6 +59,19 @@ Kur nje simulim mbaron si `COMPLETED`, analiza niset vet dhe ruan KPI-te. Kur `C
 - `POST /api/analysis/comparisons` pranon JSON me `baseline_id` dhe `variant_id` dhe kthen krahasimin.
 - `GET /api/analysis/comparisons/{id}/export` e shkarkon krahasimin si CSV.
 
+### Demo e mbylljes se Agim Ramadanit
+
+Me SUMO ne `PATH`, perdor nje rrjet te qendres se Prishtines me emrat e rrugeve. Nese ke eksportin [OpenStreetMap te zones](https://www.openstreetmap.org/export#map=15/42.663/21.165), mund ta kthesh ne rrjet SUMO. Nga `backend` ekzekuto:
+
+```powershell
+netconvert --osm-files prishtina.osm --output.street-names --output-file prishtina.net.xml
+python -m cityscope.demo prishtina.net.xml
+```
+
+Demoja zgjedh nje segment te Agim Ramadanit qe ka rruge alternative per vetura. Ekzekuton dy simulime prej 900 s me te njejten kerkese dhe me mbyllje 60–540 s vetem ne variant. Shfaq KPI-te dhe ruan `comparison.csv` ne `backend/runs/agim-ramadani-demo`. Trafiku i demos eshte i simuluar.
+
+Per me i hap rezultatet edhe ne frontend, nise backend-in me `CITYSCOPE_DB` te `runs/agim-ramadani-demo/demo.db` dhe `CITYSCOPE_RUNS_DIR` te `runs/agim-ramadani-demo/simulations`. Hape faqen e analizes dhe zgjedhi dy simulimet me ID-te qe shtyp demoja.
+
 ## Frontend
 
 Duhet Node 22.22 ose me i ri. Nise backend-in, pastaj nga folderi kryesor i projektit ekzekuto ne nje terminal tjeter
