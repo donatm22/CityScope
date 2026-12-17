@@ -59,6 +59,10 @@ Kur nje simulim mbaron si `COMPLETED`, analiza niset vet dhe ruan KPI-te. Kur `C
 - `POST /api/analysis/comparisons` pranon JSON me `baseline_id` dhe `variant_id` dhe kthen krahasimin.
 - `GET /api/analysis/comparisons/{id}/export` e shkarkon krahasimin si CSV.
 
+### Rrjeti SUMO
+
+Backend-i perdor `backend/network/prishtina.net.xml` si parazgjedhje. Rrjeti eshte konvertuar me `netconvert --osm-files prishtina.osm --output.street-names --output-file prishtina.net.xml` nga [eksporti i qendres](https://api.openstreetmap.org/api/0.6/map?bbox=21.160,42.657,21.172,42.669). Te dhenat © [OpenStreetMap contributors, ODbL](https://www.openstreetmap.org/copyright).
+
 ### Demo e mbylljes se Agim Ramadanit
 
 Me SUMO ne `PATH`, perdor nje rrjet te qendres se Prishtines me emrat e rrugeve. Nese ke eksportin [OpenStreetMap te zones](https://www.openstreetmap.org/export#map=15/42.663/21.165), mund ta kthesh ne rrjet SUMO. Nga `backend` ekzekuto:

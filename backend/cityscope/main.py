@@ -14,6 +14,7 @@ from cityscope.business.analysis import (
 from cityscope.business.auth.access_tokens import AccessTokens
 from cityscope.business.auth.auth_service import AuthService
 from cityscope.business.common import RoadNetwork
+from cityscope.business.common.road_network import RoadNetworkService
 from cityscope.business.scenarios import ScenarioProvider, ScenarioService
 from cityscope.business.scenarios.scenario_service import StoredScenarioProvider
 from cityscope.business.scenarios.scenario_validator import ScenarioValidator
@@ -95,6 +96,10 @@ def create_app(
 
     app = FastAPI(title="CityScope", lifespan=lifespan)
     app.include_router(health_router)
+    if isinstance(road_network, RoadNetworkService):
+        app.add_api_route(
+            "/api/road-network/segments", road_network.segments_geojson, methods=["GET"]
+        )
     app.include_router(auth_controller.router)
     app.include_router(
         SimulationController(simulation, auth_controller if auth else None).router
@@ -112,10 +117,14 @@ def create_app(
     return app
 
 
-_network_file = os.environ.get("CITYSCOPE_SUMO_NETWORK")
+_network_file = Path(
+    os.environ.get("CITYSCOPE_SUMO_NETWORK")
+    or BACKEND_DIR / "network/prishtina.net.xml"
+)
 app = create_app(
     Database.from_environment(),
     auth_secret=os.environ.get("CITYSCOPE_AUTH_SECRET"),
-    network_file=Path(_network_file) if _network_file else None,
+    network_file=_network_file,
+    road_network=RoadNetworkService(_network_file) if _network_file.is_file() else None,
     runs_dir=Path(os.environ.get("CITYSCOPE_RUNS_DIR") or BACKEND_DIR / "runs"),
 )
