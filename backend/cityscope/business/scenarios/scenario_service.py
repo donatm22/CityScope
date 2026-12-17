@@ -19,7 +19,25 @@ if TYPE_CHECKING:
     from cityscope.data.scenarios import ScenarioRepository
 
 
-class ScenarioService(ScenarioProvider):
+class StoredScenarioProvider(ScenarioProvider):
+    def __init__(self, repository: ScenarioRepository) -> None:
+        self._repository = repository
+
+    def get_scenario(self, scenario_id: int) -> Scenario:
+        scenario = self._repository.find_by_id(scenario_id)
+        if scenario is None:
+            raise ScenarioNotFoundError(f"Unknown scenario: {scenario_id}")
+        return scenario
+
+    def get_snapshot(self, scenario_id: int) -> ScenarioSnapshot:
+        return self.get_scenario(scenario_id).to_snapshot()
+
+    def get_summary(self, scenario_id: int) -> ScenarioSummary:
+        scenario = self.get_scenario(scenario_id)
+        return ScenarioSummary(scenario.name, scenario.status)
+
+
+class ScenarioService(StoredScenarioProvider):
     """Creates, edits, validates and archives scenarios.
 
     Every method that takes a ``scenario_id`` raises ``ValueError`` if the
@@ -31,7 +49,7 @@ class ScenarioService(ScenarioProvider):
     def __init__(
         self, repository: ScenarioRepository, validator: ScenarioValidator
     ) -> None:
-        self._repository = repository
+        super().__init__(repository)
         self._validator = validator
         self._factory = RestrictionFactory()
 
@@ -45,12 +63,6 @@ class ScenarioService(ScenarioProvider):
         _require_no_errors(self._validator.check_details(name, duration_s))
         scenario = Scenario(name, duration_s, seed)
         self._repository.save(scenario)
-        return scenario
-
-    def get_scenario(self, scenario_id: int) -> Scenario:
-        scenario = self._repository.find_by_id(scenario_id)
-        if scenario is None:
-            raise ScenarioNotFoundError(f"Unknown scenario: {scenario_id}")
         return scenario
 
     def list_scenarios(self) -> list[Scenario]:
@@ -149,13 +161,6 @@ class ScenarioService(ScenarioProvider):
         """Keep the scenario only for reading."""
 
         self._change(scenario_id, Scenario.archive)
-
-    def get_snapshot(self, scenario_id: int) -> ScenarioSnapshot:
-        return self.get_scenario(scenario_id).to_snapshot()
-
-    def get_summary(self, scenario_id: int) -> ScenarioSummary:
-        scenario = self.get_scenario(scenario_id)
-        return ScenarioSummary(scenario.name, scenario.status)
 
     def _change(self, scenario_id: int, edit: Callable[[Scenario], None]) -> Scenario:
         scenario = self.get_scenario(scenario_id)
