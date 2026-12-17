@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { apiDelete, apiGet, apiPost, apiPut } from '../shared/api.js'
 
 const path = '/scenarios'
+const SegmentMap = lazy(() => import('../map/SegmentMap.jsx'))
 
 function Field({ name, label, value, numeric = false }) {
   return (
@@ -35,6 +36,8 @@ export default function ScenariosPage() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [validation, setValidation] = useState(null)
+  const [mapOpen, setMapOpen] = useState(false)
+  const [segments, setSegments] = useState({})
   const scenario = scenarios.find(({ id }) => id === selected)
   const url = `${path}/${selected}`
 
@@ -86,6 +89,18 @@ export default function ScenariosPage() {
         )}
         {scenario && (
           <>
+            {scenario.status !== 'ARCHIVED' && (
+              <>
+                <button type="button" aria-expanded={mapOpen} onClick={() => setMapOpen(!mapOpen)}>
+                  {mapOpen ? 'Mbyll harten' : 'Zgjidh segment ne harte'}
+                </button>
+                {mapOpen && (
+                  <Suspense fallback={<p role="status">Duke ngarkuar harten...</p>}>
+                    <SegmentMap onSelect={(field, id) => setSegments((values) => ({ ...values, [field]: id }))} />
+                  </Suspense>
+                )}
+              </>
+            )}
             <h2>Rrjedhat e trafikut</h2>
             <ul>{scenario.traffic_flows.map((flow, index) => (
               <li key={index}>{flow.origin_edge_id} → {flow.destination_edge_id}, {flow.vehicles_per_hour}/h
@@ -98,8 +113,10 @@ export default function ScenariosPage() {
                 const values = data(event, ['vehicles_per_hour', 'begin_s', 'end_s'])
                 change(() => apiPost(`${url}/flows`, values))
               }}>
-                <Field name="origin_edge_id" label="Segmenti i nisjes" />{' '}
-                <Field name="destination_edge_id" label="Segmenti i arritjes" />{' '}
+                <Field key={segments.origin_edge_id} name="origin_edge_id" label="Segmenti i nisjes"
+                  value={segments.origin_edge_id} />{' '}
+                <Field key={segments.destination_edge_id} name="destination_edge_id" label="Segmenti i arritjes"
+                  value={segments.destination_edge_id} />{' '}
                 <Field name="vehicles_per_hour" label="Automjete ne ore" value={360} numeric />{' '}
                 <Field name="begin_s" label="Fillimi (s)" value={0} numeric />{' '}
                 <Field name="end_s" label="Fundi (s)" value={scenario.duration_s} numeric />{' '}
@@ -124,7 +141,7 @@ export default function ScenariosPage() {
                     <option value="DIRECTION_CLOSURE">Mbyllje</option>
                     <option value="SPEED_REDUCTION">Ulje shpejtesie</option>
                   </select></label>{' '}
-                  <Field name="segment_id" label="Segmenti" />{' '}
+                  <Field key={segments.segment_id} name="segment_id" label="Segmenti" value={segments.segment_id} />{' '}
                   <Field name="start_s" label="Fillimi (s)" value={60} numeric />{' '}
                   <Field name="end_s" label="Fundi (s)" value={Math.min(540, scenario.duration_s)} numeric />{' '}
                   <Field name="new_speed_limit_kmh" label="Limiti per ulje (km/h)" value={30} numeric />{' '}

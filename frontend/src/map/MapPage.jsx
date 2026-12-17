@@ -1,10 +1,10 @@
-import CityMap from './CityMap.jsx'
+import SegmentMap from './SegmentMap.jsx'
 
 export default function MapPage() {
   return (
     <>
       <h1>Harta e qytetit</h1>
-      <CityMap />
+      <SegmentMap />
     </>
   )
 }
