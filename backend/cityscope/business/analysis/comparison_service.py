@@ -8,6 +8,7 @@ from cityscope.business.scenarios import ScenarioProvider
 from cityscope.business.simulation import RunInfo, SimulationResultsProvider
 
 from .analysis_service import AnalysisService
+from .analyzed_run import AnalyzedRun
 from .comparability import Comparability
 from .kpi_report import KpiReport
 from .scenario_comparison import ScenarioComparison
@@ -31,6 +32,16 @@ class ComparisonService:
         self._results = results
         self._scenarios = scenarios
         self._repository = repository
+
+    def list_runs(self) -> list[AnalyzedRun]:
+        """Return the runs that have a report, the newest first."""
+
+        runs = []
+        for run_id, status in self._repository.list_statuses():
+            run = self._results.get_run_info(run_id)
+            name = self._scenarios.get_summary(run.scenario_id).name
+            runs.append(AnalyzedRun(run, name, status))
+        return runs
 
     def compare(self, baseline_id: str, variant_id: str) -> ScenarioComparison:
         """Compare a variant run with a baseline run and save the result.
