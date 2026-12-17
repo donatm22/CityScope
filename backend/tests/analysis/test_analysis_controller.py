@@ -107,7 +107,7 @@ def test_export_errors(client: TestClient) -> None:
     assert client.get(url, params={"format": "pdf"}).status_code == 422
 
 
-def test_endpoints_are_left_out_without_the_other_modules(tmp_path: Path) -> None:
-    with TestClient(create_app(Database(tmp_path / "test.db"))) as client:
-        assert client.get("/api/analysis/runs/base").status_code == 404
-        assert "/api/analysis/runs/{run_id}" not in client.get("/openapi.json").text
+def test_results_need_a_token_when_login_is_enabled(tmp_path: Path) -> None:
+    app = create_app(Database(tmp_path / "test.db"), auth_secret="s" * 32)
+    with TestClient(app) as client:
+        assert client.get("/api/analysis/runs/base").status_code == 401
