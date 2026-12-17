@@ -1,22 +1,31 @@
 import os
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI
+from starlette.concurrency import run_in_threadpool
 
 from cityscope.business.analysis import AnalysisService, ComparisonService
 from cityscope.business.auth.access_tokens import AccessTokens
 from cityscope.business.auth.auth_service import AuthService
 from cityscope.business.scenarios import ScenarioProvider
-from cityscope.business.simulation import SimulationResultsProvider
+from cityscope.business.scenarios.scenario_service import StoredScenarioProvider
+from cityscope.business.simulation import (
+    RunEventPublisher,
+    RunExecutor,
+    SimulationResultsProvider,
+)
+from cityscope.business.simulation.simulation_service import SimulationService
 from cityscope.data.analysis import AnalysisRepository
 from cityscope.data.auth import UserRepository
-from cityscope.data.database import Database
+from cityscope.data.database import BACKEND_DIR, Database
 from cityscope.data.scenarios import ScenarioRepository
 from cityscope.data.simulation import RunRepository
 from cityscope.presentation.analysis import AnalysisController
 from cityscope.presentation.auth import AuthController
 from cityscope.presentation.health import router as health_router
+from cityscope.presentation.simulation_controller import SimulationController
 
 
 def create_app(
@@ -25,6 +34,8 @@ def create_app(
     results: SimulationResultsProvider | None = None,
     *,
     auth_secret: str | None = None,
+    network_file: Path | None = None,
+    runs_dir: Path = BACKEND_DIR / "runs",
 ) -> FastAPI:
     """Build the application and connect its modules.
 
@@ -37,6 +48,22 @@ def create_app(
     scenario_repository = ScenarioRepository(database.connect)
     users = UserRepository(database.connect)
     auth = AuthService(users, AccessTokens(auth_secret)) if auth_secret else None
+    auth_controller = AuthController(auth)
+    network = network_file.resolve() if network_file else None
+    executor = (
+        RunExecutor(run_repository, RunEventPublisher(), network, runs_dir.resolve())
+        if network is not None
+        else None
+    )
+    simulation = SimulationService(
+        run_repository,
+        runs_dir,
+        scenarios=scenarios
+        if scenarios is not None
+        else StoredScenarioProvider(scenario_repository),
+        executor=executor,
+        network_file=network,
+    )
 
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
@@ -45,11 +72,18 @@ def create_app(
         run_repository.create_tables()
         scenario_repository.create_tables()
         users.create_tables()
-        yield
+        try:
+            yield
+        finally:
+            if executor is not None:
+                await run_in_threadpool(executor.shutdown)
 
     app = FastAPI(title="CityScope", lifespan=lifespan)
     app.include_router(health_router)
-    app.include_router(AuthController(auth).router)
+    app.include_router(auth_controller.router)
+    app.include_router(
+        SimulationController(simulation, auth_controller if auth else None).router
+    )
     if scenarios is not None and results is not None:
         analysis = AnalysisService(results, analysis_repository)
         comparisons = ComparisonService(
@@ -59,6 +93,10 @@ def create_app(
     return app
 
 
+_network_file = os.environ.get("CITYSCOPE_SUMO_NETWORK")
 app = create_app(
-    Database.from_environment(), auth_secret=os.environ.get("CITYSCOPE_AUTH_SECRET")
+    Database.from_environment(),
+    auth_secret=os.environ.get("CITYSCOPE_AUTH_SECRET"),
+    network_file=Path(_network_file) if _network_file else None,
+    runs_dir=Path(os.environ.get("CITYSCOPE_RUNS_DIR") or BACKEND_DIR / "runs"),
 )
