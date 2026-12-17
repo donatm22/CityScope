@@ -1,3 +1,4 @@
+from .run_event_publisher import RunEventPublisher
 from .run_info import RunInfo
 from .run_status import RunStatus
 from .simulation_engine import SimulationEngine, run_simulation
@@ -9,6 +10,7 @@ from .sumo_traci_engine import SumoTraciEngine
 from .trip_record import TripRecord
 
 __all__ = [
+    "RunEventPublisher",
     "RunInfo",
     "RunStatus",
     "SimulationEngine",
