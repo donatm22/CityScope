@@ -1,4 +1,5 @@
 from concurrent.futures import ThreadPoolExecutor
+from datetime import UTC, datetime
 
 from cityscope.business.analysis.analysis_status import AnalysisStatus
 from cityscope.business.analysis.comparability import Comparability
@@ -29,6 +30,17 @@ def test_saving_again_replaces_the_report(repository: AnalysisRepository) -> Non
     repository.save_report(report)
 
     assert repository.find_report("run-1") == report
+
+
+def test_statuses_are_listed_from_the_newest(repository: AnalysisRepository) -> None:
+    for day, status in ((1, AnalysisStatus.FAILED), (2, AnalysisStatus.AVAILABLE)):
+        created_at = datetime(2026, 12, day, tzinfo=UTC)
+        repository.save_report(KpiReport(f"run-{day}", status, {}, {}, created_at))
+
+    assert repository.list_statuses() == [
+        ("run-2", AnalysisStatus.AVAILABLE),
+        ("run-1", AnalysisStatus.FAILED),
+    ]
 
 
 def test_comparison_gets_an_id_and_is_read_back(

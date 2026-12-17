@@ -73,6 +73,15 @@ class AnalysisRepository:
         with self._transaction() as connection:
             return _select_report(connection, run_id)
 
+    def list_statuses(self) -> list[tuple[str, AnalysisStatus]]:
+        """Return the run id and status of every report, the newest first."""
+
+        with self._transaction() as connection:
+            rows = connection.execute(
+                "SELECT run_id, status FROM kpi_reports ORDER BY created_at DESC, rowid DESC"
+            ).fetchall()
+        return [(run_id, AnalysisStatus(status)) for run_id, status in rows]
+
     def save_comparison(self, comparison: ScenarioComparison) -> ScenarioComparison:
         """Save a new comparison and return it with its id."""
 

@@ -9,6 +9,7 @@ from cityscope.business.analysis import (
     KpiReport,
     ScenarioComparison,
 )
+from cityscope.business.analysis.analyzed_run import AnalyzedRun
 
 MOST_AFFECTED_LIMIT = 10
 
@@ -27,6 +28,7 @@ class AnalysisController:
         self._analysis = analysis
         self._comparisons = comparisons
         self.router = APIRouter(prefix="/api/analysis", tags=["analysis"])
+        self.router.add_api_route("/runs", self.list_runs, methods=["GET"])
         self.router.add_api_route("/runs/{run_id}", self.get_analysis, methods=["GET"])
         self.router.add_api_route(
             "/comparisons", self.create_comparison, methods=["POST"], status_code=201
@@ -34,6 +36,11 @@ class AnalysisController:
         self.router.add_api_route(
             "/comparisons/{comparison_id}/export", self.export, methods=["GET"]
         )
+
+    def list_runs(self) -> list[dict[str, Any]]:
+        """Return the runs that have a report, the newest first."""
+
+        return [_analyzed_run_to_dict(item) for item in self._comparisons.list_runs()]
 
     def get_analysis(self, run_id: str) -> dict[str, Any]:
         """Return the report: 404 for an unknown run, 409 if it is not ready."""
@@ -70,6 +77,18 @@ class AnalysisController:
             media_type="text/csv",
             headers={"Content-Disposition": f'attachment; filename="{filename}"'},
         )
+
+
+def _analyzed_run_to_dict(item: AnalyzedRun) -> dict[str, Any]:
+    finished_at = item.run.finished_at
+    return {
+        "run_id": item.run.run_id,
+        "scenario_id": item.run.scenario_id,
+        "scenario_name": item.scenario_name,
+        "duration_s": item.run.duration_s,
+        "finished_at": finished_at.isoformat() if finished_at else None,
+        "status": item.status.value,
+    }
 
 
 def _report_to_dict(report: KpiReport) -> dict[str, Any]:
