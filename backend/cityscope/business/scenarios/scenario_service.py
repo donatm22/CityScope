@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING
 from .restriction import Restriction
 from .restriction_factory import RestrictionFactory, RestrictionSpec
 from .scenario import Scenario
+from .scenario_errors import ScenarioNotFoundError
 from .scenario_provider import ScenarioProvider
 from .scenario_snapshot import ScenarioSnapshot
 from .scenario_summary import ScenarioSummary
@@ -49,7 +50,7 @@ class ScenarioService(ScenarioProvider):
     def get_scenario(self, scenario_id: int) -> Scenario:
         scenario = self._repository.find_by_id(scenario_id)
         if scenario is None:
-            raise ValueError(f"Unknown scenario: {scenario_id}")
+            raise ScenarioNotFoundError(f"Unknown scenario: {scenario_id}")
         return scenario
 
     def list_scenarios(self) -> list[Scenario]:

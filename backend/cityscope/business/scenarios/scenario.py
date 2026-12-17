@@ -1,6 +1,7 @@
 from collections.abc import Iterable
 
 from .restriction import Restriction
+from .scenario_errors import ScenarioArchivedError
 from .scenario_snapshot import ScenarioSnapshot
 from .scenario_status import ScenarioStatus
 from .traffic_flow import TrafficFlow
@@ -135,7 +136,7 @@ class Scenario:
 
     def _require_not_archived(self) -> None:
         if self._status is ScenarioStatus.ARCHIVED:
-            raise ValueError(f"Scenario {self._id} is ARCHIVED")
+            raise ScenarioArchivedError(f"Scenario {self._id} is ARCHIVED")
 
 
 def _require_index(index: int, items: list, kind: str) -> None:
