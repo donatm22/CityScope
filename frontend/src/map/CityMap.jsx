@@ -11,7 +11,7 @@ const initialView = {
   bearing: -20,
 }
 
-export default function CityMap() {
+export default function CityMap({ onLoad }) {
   const container = useRef(null)
   const mapRef = useRef(null)
   const [ready, setReady] = useState(false)
@@ -45,6 +45,7 @@ export default function CityMap() {
           reportOverlayError()
         }
         setReady(true)
+        onLoad?.(map)
       })
     } catch {
       queueMicrotask(() => {
@@ -56,7 +57,7 @@ export default function CityMap() {
       mapRef.current = null
       map?.remove()
     }
-  }, [attempt])
+  }, [attempt, onLoad])
 
   function togglePitch() {
     const map = mapRef.current
