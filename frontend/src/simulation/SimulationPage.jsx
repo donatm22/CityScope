@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { apiGet, apiPost } from '../shared/api'
 
+const Playback = lazy(() => import('./Playback.jsx'))
 const runsPath = '/simulation/runs'
 const activeStatuses = ['QUEUED', 'PREPARING', 'RUNNING']
 const statusLabels = {
@@ -96,6 +97,11 @@ function SimulationPage() {
             disabled={busy || cancelRequested || !['QUEUED', 'RUNNING'].includes(run.status)}>
             Anulo simulimin
           </button>
+          {run.status === 'COMPLETED' && (
+            <Suspense fallback={<p role="status">Duke ngarkuar riprodhimin...</p>}>
+              <Playback key={runId} run={run} />
+            </Suspense>
+          )}
         </section>
       )}
     </>
