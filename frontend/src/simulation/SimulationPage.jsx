@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
+import { Link } from 'react-router'
 import { apiGet, apiPost } from '../shared/api'
 
 const Playback = lazy(() => import('./Playback.jsx'))
@@ -93,14 +94,18 @@ function SimulationPage() {
           <p role="status">{active && cancelRequested ? 'Duke anuluar' : statusLabels[run.status]}</p>
           <progress aria-label="Progresi" max={run.duration_s} value={run.simulated_time_s} />
           <p>{run.simulated_time_s} / {run.duration_s} s</p>
+          <p>ID e simulimit {runId}</p>
           <button type="button" onClick={cancel}
             disabled={busy || cancelRequested || !['QUEUED', 'RUNNING'].includes(run.status)}>
             Anulo simulimin
           </button>
           {run.status === 'COMPLETED' && (
-            <Suspense fallback={<p role="status">Duke ngarkuar riprodhimin...</p>}>
-              <Playback key={runId} run={run} />
-            </Suspense>
+            <>
+              <p><Link to={`/analysis?run=${encodeURIComponent(runId)}`}>Shiko rezultatet</Link></p>
+              <Suspense fallback={<p role="status">Duke ngarkuar riprodhimin...</p>}>
+                <Playback key={runId} run={run} />
+              </Suspense>
+            </>
           )}
         </section>
       )}
