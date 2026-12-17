@@ -15,8 +15,19 @@ export function apiPost(path, body) {
   return request('POST', path, body)
 }
 
+/** Get a file as a Blob, or throw an ApiError. */
+export async function apiDownload(path) {
+  const response = await send('GET', path)
+  return response.blob()
+}
+
 /** Call `/api` + path and return the JSON answer, or throw an ApiError. */
 async function request(method, path, body) {
+  const response = await send(method, path, body)
+  return response.status === 204 ? null : response.json()
+}
+
+async function send(method, path, body) {
   const options = { method }
   if (body !== undefined) {
     options.headers = { 'Content-Type': 'application/json' }
@@ -32,7 +43,7 @@ async function request(method, path, body) {
   if (!response.ok) {
     throw new ApiError(response.status, await errorMessage(response))
   }
-  return response.status === 204 ? null : response.json()
+  return response
 }
 
 async function errorMessage(response) {

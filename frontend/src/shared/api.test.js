@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { afterEach, mock, test } from 'node:test'
-import { ApiError, apiGet, apiPost } from './api.js'
+import { ApiError, apiDownload, apiGet, apiPost } from './api.js'
 
 function answerWith(body, init) {
   return mock.method(globalThis, 'fetch', async () => new Response(body, init))
@@ -34,6 +34,12 @@ test('an empty 204 answer is null', async () => {
   answerWith(null, { status: 204 })
 
   assert.equal(await apiPost('/runs/run-1/cancel'), null)
+})
+
+test('apiDownload returns the file', async () => {
+  answerWith('kpi,baseline')
+
+  assert.equal(await (await apiDownload('/export')).text(), 'kpi,baseline')
 })
 
 const errors = [
