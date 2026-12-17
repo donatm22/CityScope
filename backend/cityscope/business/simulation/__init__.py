@@ -1,4 +1,5 @@
 from .run_event_publisher import RunEventPublisher
+from .run_executor import RunExecutor
 from .run_info import RunInfo
 from .run_status import RunStatus
 from .simulation_engine import SimulationEngine, run_simulation
@@ -11,6 +12,7 @@ from .trip_record import TripRecord
 
 __all__ = [
     "RunEventPublisher",
+    "RunExecutor",
     "RunInfo",
     "RunStatus",
     "SimulationEngine",
