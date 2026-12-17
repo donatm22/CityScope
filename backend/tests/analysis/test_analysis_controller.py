@@ -40,6 +40,22 @@ def client(tmp_path: Path) -> Iterator[TestClient]:
         yield client
 
 
+def test_analyzed_runs_are_listed_from_the_newest(client: TestClient) -> None:
+    response = client.get("/api/analysis/runs")
+
+    assert response.status_code == 200
+    runs = response.json()
+    assert [run["run_id"] for run in runs] == ["elsewhere", "variant", "base"]
+    assert runs[2] == {
+        "run_id": "base",
+        "scenario_id": 1,
+        "scenario_name": "Trafiku normal",
+        "duration_s": 900,
+        "finished_at": None,
+        "status": "AVAILABLE",
+    }
+
+
 def test_report_is_returned(client: TestClient) -> None:
     response = client.get("/api/analysis/runs/base")
 
@@ -110,4 +126,5 @@ def test_export_errors(client: TestClient) -> None:
 def test_results_need_a_token_when_login_is_enabled(tmp_path: Path) -> None:
     app = create_app(Database(tmp_path / "test.db"), auth_secret="s" * 32)
     with TestClient(app) as client:
+        assert client.get("/api/analysis/runs").status_code == 401
         assert client.get("/api/analysis/runs/base").status_code == 401
