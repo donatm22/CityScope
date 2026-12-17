@@ -3,10 +3,14 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
 from starlette.concurrency import run_in_threadpool
 
-from cityscope.business.analysis import AnalysisService, ComparisonService
+from cityscope.business.analysis import (
+    AnalysisService,
+    AnalysisTrigger,
+    ComparisonService,
+)
 from cityscope.business.auth.access_tokens import AccessTokens
 from cityscope.business.auth.auth_service import AuthService
 from cityscope.business.common import RoadNetwork
@@ -43,8 +47,9 @@ def create_app(
 ) -> FastAPI:
     """Build the application and connect its modules.
 
-    Scenario editing requires a road network. Analysis requires a scenario
-    provider and a simulation results provider.
+    Scenario editing requires a road network, and starting simulations requires
+    a SUMO network file. Tests can replace the scenarios (M1) or the results
+    (M2) with fake providers.
     """
 
     analysis_repository = AnalysisRepository(database.connect)
@@ -54,20 +59,26 @@ def create_app(
     auth = AuthService(users, AccessTokens(auth_secret)) if auth_secret else None
     auth_controller = AuthController(auth)
     network = network_file.resolve() if network_file else None
+    if scenarios is None:
+        scenarios = StoredScenarioProvider(scenario_repository)
+    publisher = RunEventPublisher()
     executor = (
-        RunExecutor(run_repository, RunEventPublisher(), network, runs_dir.resolve())
+        RunExecutor(run_repository, publisher, network, runs_dir.resolve())
         if network is not None
         else None
     )
     simulation = SimulationService(
         run_repository,
         runs_dir,
-        scenarios=scenarios
-        if scenarios is not None
-        else StoredScenarioProvider(scenario_repository),
+        scenarios=scenarios,
         executor=executor,
         network_file=network,
     )
+    if results is None:
+        results = simulation
+    analysis = AnalysisService(results, analysis_repository)
+    comparisons = ComparisonService(analysis, results, scenarios, analysis_repository)
+    publisher.subscribe(AnalysisTrigger(analysis))
 
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
@@ -93,14 +104,11 @@ def create_app(
             scenario_repository, ScenarioValidator(road_network)
         )
         app.include_router(ScenarioController(scenario_service).router)
-        if scenarios is None:
-            scenarios = scenario_service
-    if scenarios is not None and results is not None:
-        analysis = AnalysisService(results, analysis_repository)
-        comparisons = ComparisonService(
-            analysis, results, scenarios, analysis_repository
-        )
-        app.include_router(AnalysisController(analysis, comparisons).router)
+    # Results need the same access token as the simulations they come from.
+    app.include_router(
+        AnalysisController(analysis, comparisons).router,
+        dependencies=[Depends(auth_controller.require_user)] if auth else [],
+    )
     return app
 
 
