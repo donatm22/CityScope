@@ -41,6 +41,15 @@ celes ne cdo proces te te njejtit server.
 
 Per vendosje publike, perdor HTTPS dhe kufizo tentimet e hyrjes ne proxy.
 
+### API e simulimit (M2)
+
+Vendose `CITYSCOPE_SUMO_NETWORK` te skedari `.net.xml` dhe sigurohu qe SUMO eshte i instaluar. Nisja kerkon nje skenar `READY` ne databaze. Skedaret per cdo simulim ruhen ne `backend/runs` ose ne dosjen e caktuar me `CITYSCOPE_RUNS_DIR`. Kur `CITYSCOPE_AUTH_SECRET` eshte i caktuar, perdor token-in Bearer.
+
+- `POST /api/simulation/runs` pranon JSON me `scenario_id` dhe kthen `run_id`.
+- `GET /api/simulation/runs/{run_id}` kthen statusin, `simulated_time_s` dhe `duration_s`.
+- `POST /api/simulation/runs/{run_id}/cancel` pranon anulimin per simulimet `QUEUED` ose `RUNNING`. Perdore GET per ta konfirmuar statusin `CANCELLED`.
+- `GET /api/simulation/runs/{run_id}/playback?from_s=0&to_s=30` kthen pozicionet `x` dhe `y` ne koordinata te rrjetit SUMO per intervalin `[from_s, to_s)` te nje simulimi `COMPLETED`.
+
 ## Frontend
 
 Duhet Node 22.22 ose me i ri. Nise backend-in, pastaj nga folderi kryesor i projektit ekzekuto ne nje terminal tjeter
