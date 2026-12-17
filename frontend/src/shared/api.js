@@ -15,6 +15,14 @@ export function apiPost(path, body) {
   return request('POST', path, body)
 }
 
+export function apiPut(path, body) {
+  return request('PUT', path, body)
+}
+
+export function apiDelete(path) {
+  return request('DELETE', path)
+}
+
 /** Get a file as a Blob, or throw an ApiError. */
 export async function apiDownload(path) {
   const response = await send('GET', path)
