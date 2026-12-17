@@ -9,6 +9,7 @@ from cityscope.business.scenarios.restriction_factory import (
     RestrictionSpec,
 )
 from cityscope.business.scenarios.scenario import Scenario
+from cityscope.business.scenarios.scenario_errors import ScenarioConflictError
 from cityscope.business.scenarios.scenario_status import ScenarioStatus
 from cityscope.business.scenarios.traffic_flow import TrafficFlow
 
@@ -89,7 +90,9 @@ class ScenarioRepository:
                     (*values, scenario_id, scenario.version),
                 )
                 if cursor.rowcount != 1:
-                    raise RuntimeError(f"Scenario {scenario_id} was already changed")
+                    raise ScenarioConflictError(
+                        f"Scenario {scenario_id} was already changed"
+                    )
         scenario.mark_saved(scenario_id, version)
 
     def find_by_id(self, scenario_id: int) -> Scenario | None:
