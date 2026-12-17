@@ -50,6 +50,15 @@ Vendose `CITYSCOPE_SUMO_NETWORK` te skedari `.net.xml` dhe sigurohu qe SUMO esht
 - `POST /api/simulation/runs/{run_id}/cancel` pranon anulimin per simulimet `QUEUED` ose `RUNNING`. Perdore GET per ta konfirmuar statusin `CANCELLED`.
 - `GET /api/simulation/runs/{run_id}/playback?from_s=0&to_s=30` kthen pozicionet `x` dhe `y` ne koordinata te rrjetit SUMO per intervalin `[from_s, to_s)` te nje simulimi `COMPLETED`.
 
+### API e analizes (M3)
+
+Kur nje simulim mbaron si `COMPLETED`, analiza niset vet dhe ruan KPI-te. Kur `CITYSCOPE_AUTH_SECRET` eshte i caktuar, perdor token-in Bearer. Rezultatet shihen te [faqja Analiza](http://localhost:5173/analysis).
+
+- `GET /api/analysis/runs` kthen simulimet e analizuara, me te rejat te parat.
+- `GET /api/analysis/runs/{run_id}` kthen KPI-te e nje simulimi.
+- `POST /api/analysis/comparisons` pranon JSON me `baseline_id` dhe `variant_id` dhe kthen krahasimin.
+- `GET /api/analysis/comparisons/{id}/export` e shkarkon krahasimin si CSV.
+
 ## Frontend
 
 Duhet Node 22.22 ose me i ri. Nise backend-in, pastaj nga folderi kryesor i projektit ekzekuto ne nje terminal tjeter
