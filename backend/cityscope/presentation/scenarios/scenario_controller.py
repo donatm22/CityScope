@@ -49,6 +49,27 @@ class ScenarioController:
         )
         self.router.add_api_route("/{scenario_id}", self.get_scenario, methods=["GET"])
         self.router.add_api_route("/{scenario_id}", self.update_scenario, methods=["PUT"])
+        self.router.add_api_route(
+            "/{scenario_id}/flows", self.add_flow, methods=["POST"], status_code=201
+        )
+        self.router.add_api_route(
+            "/{scenario_id}/flows/{index}",
+            self.remove_flow,
+            methods=["DELETE"],
+            status_code=204,
+        )
+        self.router.add_api_route(
+            "/{scenario_id}/restrictions",
+            self.add_restriction,
+            methods=["POST"],
+            status_code=201,
+        )
+        self.router.add_api_route(
+            "/{scenario_id}/restrictions/{index}",
+            self.remove_restriction,
+            methods=["DELETE"],
+            status_code=204,
+        )
 
     def list_scenarios(self) -> list[ScenarioResponse]:
         return [self._to_response(item) for item in self._service.list_scenarios()]
@@ -73,6 +94,25 @@ class ScenarioController:
                 scenario_id, request.name, request.duration_s, request.seed
             )
         return self._to_response(scenario)
+
+    def add_flow(self, scenario_id: ScenarioId, flow: TrafficFlow) -> TrafficFlow:
+        with _handle_scenario_errors():
+            return self._service.add_flow(scenario_id, flow)
+
+    def remove_flow(self, scenario_id: ScenarioId, index: int) -> None:
+        with _handle_scenario_errors():
+            self._service.remove_flow(scenario_id, index)
+
+    def add_restriction(
+        self, scenario_id: ScenarioId, spec: RestrictionSpec
+    ) -> RestrictionSpec:
+        with _handle_scenario_errors():
+            restriction = self._service.add_restriction(scenario_id, spec)
+        return self._factory.to_spec(restriction)
+
+    def remove_restriction(self, scenario_id: ScenarioId, index: int) -> None:
+        with _handle_scenario_errors():
+            self._service.remove_restriction(scenario_id, index)
 
     def _to_response(self, scenario: Scenario) -> ScenarioResponse:
         return ScenarioResponse(
