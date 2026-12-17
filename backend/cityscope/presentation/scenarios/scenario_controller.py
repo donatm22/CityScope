@@ -36,6 +36,15 @@ class ScenarioResponse(ScenarioDetails):
     restrictions: tuple[RestrictionSpec, ...]
 
 
+class VariantRequest(BaseModel):
+    name: str
+
+
+class ValidationResponse(BaseModel):
+    is_valid: bool
+    errors: tuple[str, ...]
+
+
 class ScenarioController:
     """REST endpoints for designing traffic scenarios."""
 
@@ -68,6 +77,17 @@ class ScenarioController:
             "/{scenario_id}/restrictions/{index}",
             self.remove_restriction,
             methods=["DELETE"],
+            status_code=204,
+        )
+        self.router.add_api_route(
+            "/{scenario_id}/validate", self.validate, methods=["POST"]
+        )
+        self.router.add_api_route(
+            "/{scenario_id}/variants", self.derive_variant, methods=["POST"],
+            status_code=201,
+        )
+        self.router.add_api_route(
+            "/{scenario_id}/archive", self.archive_scenario, methods=["POST"],
             status_code=204,
         )
 
@@ -113,6 +133,22 @@ class ScenarioController:
     def remove_restriction(self, scenario_id: ScenarioId, index: int) -> None:
         with _handle_scenario_errors():
             self._service.remove_restriction(scenario_id, index)
+
+    def validate(self, scenario_id: ScenarioId) -> ValidationResponse:
+        with _handle_scenario_errors():
+            report = self._service.validate(scenario_id)
+        return ValidationResponse(is_valid=report.is_valid, errors=report.errors)
+
+    def derive_variant(
+        self, scenario_id: ScenarioId, request: VariantRequest
+    ) -> ScenarioResponse:
+        with _handle_scenario_errors():
+            scenario = self._service.derive_variant(scenario_id, request.name)
+        return self._to_response(scenario)
+
+    def archive_scenario(self, scenario_id: ScenarioId) -> None:
+        with _handle_scenario_errors():
+            self._service.archive_scenario(scenario_id)
 
     def _to_response(self, scenario: Scenario) -> ScenarioResponse:
         return ScenarioResponse(
