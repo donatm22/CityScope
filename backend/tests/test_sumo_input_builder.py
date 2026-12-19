@@ -101,6 +101,31 @@ def test_simultaneous_closures_share_a_rerouter(builder: SumoInputBuilder):
     ]
 
 
+def test_drivers_learn_about_a_closure_before_a_ramp(tmp_path: Path):
+    network = tmp_path / "ramp.net.xml"
+    edges = "".join(
+        f'<edge id="{name}"><lane id="{name}_0"/></edge>'
+        for name in ("road", "detour", "ramp", "roundabout")
+    )
+    network.write_text(
+        f"""<net>{edges}
+        <connection from="road" to="detour"/>
+        <connection from="road" to="ramp"/>
+        <connection from="ramp" to="roundabout"/>
+        </net>""",
+        encoding="utf-8",
+    )
+    builder = SumoInputBuilder(network, tmp_path / "run", 900, 42)
+    bundle = (
+        builder.with_demand([TrafficFlow("road", "detour", 120, 0, 900)])
+        .with_restrictions([DirectionClosure("roundabout", 60, 540, "Road works")])
+        .build()
+    )
+
+    rerouter = ET.parse(bundle.additional_file).find("rerouter")
+    assert rerouter.get("edges") == "ramp road"
+
+
 def test_base_restriction_needs_a_concrete_type(builder: SumoInputBuilder):
     with pytest.raises(TypeError, match="DirectionClosure"):
         builder.with_restrictions([Restriction("a", 0, 60, "Unknown type")]).build()
