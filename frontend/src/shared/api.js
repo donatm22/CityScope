@@ -1,3 +1,5 @@
+import { accessToken } from './session.js'
+
 /** An error answer from the backend. `status` is 0 if there was no answer. */
 export class ApiError extends Error {
   constructor(status, message) {
@@ -37,8 +39,10 @@ async function request(method, path, body) {
 
 async function send(method, path, body) {
   const options = { method }
+  const token = accessToken()
+  if (token) options.headers = { Authorization: `Bearer ${token}` }
   if (body !== undefined) {
-    options.headers = { 'Content-Type': 'application/json' }
+    options.headers = { ...options.headers, 'Content-Type': 'application/json' }
     options.body = JSON.stringify(body)
   }
 

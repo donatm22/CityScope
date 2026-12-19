@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { afterEach, mock, test } from 'node:test'
 import { ApiError, apiDownload, apiGet, apiPost } from './api.js'
+import { saveAccessToken } from './session.js'
 
 function answerWith(body, init) {
   return mock.method(globalThis, 'fetch', async () => new Response(body, init))
@@ -28,6 +29,17 @@ test('apiPost sends the body as JSON', async () => {
   assert.equal(options.method, 'POST')
   assert.equal(options.headers['Content-Type'], 'application/json')
   assert.equal(options.body, '{"baseline_id":"a"}')
+})
+
+test('requests send the access token after the login', async () => {
+  const fetch = answerWith('[]')
+  saveAccessToken('secret')
+
+  await apiGet('/analysis/runs')
+  sessionStorage.clear()
+
+  const [, options] = fetch.mock.calls[0].arguments
+  assert.deepEqual(options.headers, { Authorization: 'Bearer secret' })
 })
 
 test('an empty 204 answer is null', async () => {
