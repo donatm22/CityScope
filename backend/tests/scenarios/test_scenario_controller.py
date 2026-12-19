@@ -121,6 +121,37 @@ def test_remove_flow_and_restriction_returns_scenario_to_draft(client):
     assert scenario["traffic_flows"] == scenario["restrictions"] == []
 
 
+def test_replace_design_changes_everything_at_once(client):
+    url = f"{SCENARIOS}/{create_scenario(client)['id']}"
+    client.post(f"{url}/flows", json={**FLOW, "vehicles_per_hour": 1})
+    flow = {**FLOW, "vehicle_class": "CAR"}
+    details = {"name": "Updated", "duration_s": 120, "seed": 5}
+    design = {**details, "traffic_flows": [flow], "restrictions": [SPEED_REDUCTION]}
+
+    response = client.put(f"{url}/design", json=design)
+
+    assert response.status_code == 200
+    assert response.json() == client.get(url).json()
+    assert response.json()["name"] == "Updated"
+    assert response.json()["status"] == "DRAFT"
+    assert response.json()["traffic_flows"] == [flow]
+    assert [item["segment_id"] for item in response.json()["restrictions"]] == ["c"]
+
+
+def test_replace_design_keeps_the_scenario_if_a_part_is_invalid(client):
+    url = f"{SCENARIOS}/{create_scenario(client)['id']}"
+    before = client.get(url).json()
+    design = {**DETAILS, "name": "Updated", "traffic_flows": [FLOW]}
+    closure = {**CLOSURE, "segment_id": "missing"}
+
+    response = client.put(f"{url}/design", json={**design, "restrictions": [closure]})
+
+    assert response.status_code == 400
+    assert client.get(url).json() == before
+    url = f"{SCENARIOS}/999/design"
+    assert client.put(url, json={**design, "restrictions": []}).status_code == 404
+
+
 def test_invalid_requests_and_unknown_scenarios(client):
     assert client.get(f"{SCENARIOS}/999").status_code == 404
     assert client.post(f"{SCENARIOS}/999/flows", json=FLOW).status_code == 404

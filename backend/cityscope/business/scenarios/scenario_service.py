@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from typing import TYPE_CHECKING
 
 from .restriction import Restriction
@@ -85,6 +85,36 @@ class ScenarioService(StoredScenarioProvider):
             scenario_id,
             lambda scenario: scenario.change_details(name, duration_s, seed),
         )
+
+    def replace_design(
+        self,
+        scenario_id: int,
+        name: str,
+        duration_s: int,
+        seed: int,
+        flows: Iterable[TrafficFlow],
+        specs: Iterable[RestrictionSpec],
+    ) -> Scenario:
+        """Replace everything in the scenario at once and return it to DRAFT.
+
+        Raises:
+            ValueError: If any value is not allowed. Nothing is changed then.
+        """
+
+        flows = tuple(flows)
+        restrictions = tuple(self._factory.create(spec) for spec in specs)
+        errors = self._validator.check_details(name, duration_s)
+        for flow in flows:
+            errors += self._validator.check_flow(flow, duration_s)
+        for restriction in restrictions:
+            errors += self._validator.check_restriction(restriction, duration_s)
+        _require_no_errors(errors)
+
+        def replace(scenario: Scenario) -> None:
+            scenario.change_details(name, duration_s, seed)
+            scenario.replace_content(flows, restrictions)
+
+        return self._change(scenario_id, replace)
 
     def add_flow(self, scenario_id: int, flow: TrafficFlow) -> TrafficFlow:
         """Add a traffic flow and return the scenario to DRAFT.
