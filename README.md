@@ -1,5 +1,15 @@
 # CityScope
 
+## Pergjegjesite e ekipit
+
+| Anetari | Moduli | Paketat dhe skedaret ne backend/cityscope | Klasat kryesore |
+| --- | --- | --- | --- |
+| Bledar Terbunja | M1 - Dizajni i skenareve | `presentation/scenarios`, `business/scenarios`, `data/scenarios` | `ScenarioService`, `ScenarioValidator`, `ScenarioRepository` |
+| Donat Mustafa | M2 - Simulimi dhe riprodhimi | `presentation/simulation_controller.py`, `business/simulation`, `data/simulation` | `SimulationService`, `RunExecutor`, `SumoTraciEngine`, `RunRepository` |
+| Jon Kovaci | M3 - Analiza dhe krahasimi | `presentation/analysis`, `business/analysis`, `data/analysis` | `AnalysisService`, `ComparisonService`, `AnalysisTrigger`, `AnalysisRepository` |
+
+[Dokumentimi i projektit (PDF)](docs/CityScope.pdf)
+
 ## Backend
 
 Per instalim perdor Python 3.12 ose me te ri. Nga folderi kryesor i projektit ekzekuto ne PowerShell
