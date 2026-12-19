@@ -221,7 +221,7 @@ Konceptet e modelit konceptual ndahen ne tre grupe edhe secili grup bohet nje mo
 
 | Komponenti ne ekzekutim | Modulet edhe ruajtjet |
 |---|---|
-| Faqja web | Faqet React ne `frontend/src` (scenarios, simulation, analysis, shared) |
+| Faqja web | Faqet React ne `frontend/src` (landing, dashboard, scenarios, simulation, analysis, map, auth, shared) |
 | API REST | `presentation`: ScenarioController, SimulationController, AnalysisController, AuthController |
 | Skenaret (M1) | `business.scenarios` edhe `data.scenarios` |
 | Simulimi (M2) | `business.simulation` edhe `data.simulation` |
