@@ -52,29 +52,85 @@ Vendose `CITYSCOPE_SUMO_NETWORK` te skedari `.net.xml` dhe sigurohu qe SUMO esht
 
 ### API e analizes (M3)
 
-Kur nje simulim mbaron si `COMPLETED`, analiza niset vet dhe ruan KPI-te. Kur `CITYSCOPE_AUTH_SECRET` eshte i caktuar, perdor token-in Bearer. Rezultatet shihen te [faqja Analiza](http://localhost:5173/analysis).
+Kur nje simulim mbaron si `COMPLETED`, analiza niset vet dhe ruan KPI-te. Kur `CITYSCOPE_AUTH_SECRET` eshte i caktuar, perdor token-in Bearer. Rezultatet shihen te paneli Rezultatet ne [harte](http://localhost:5173/app).
 
 - `GET /api/analysis/runs` kthen simulimet e analizuara, me te rejat te parat.
 - `GET /api/analysis/runs/{run_id}` kthen KPI-te e nje simulimi.
 - `POST /api/analysis/comparisons` pranon JSON me `baseline_id` dhe `variant_id` dhe kthen krahasimin.
 - `GET /api/analysis/comparisons/{id}/export` e shkarkon krahasimin si CSV.
 
+### API e rrugeve dhe e skenareve
+
+- `GET /api/road-network/segments` kthen rruget si GeoJSON, me emrin, gjatesine dhe drejtimin tjeter.
+- `GET /api/road-network/traffic` kthen trafikun e vleresuar per mengjes, mesdite dhe pasdite. Shiko [Trafiku i Prishtines](#trafiku-i-prishtines).
+- `GET /api/road-network/route?origin_id=...&destination_id=...` kthen rrugen me te shpejte, ose 404 nese nuk ka.
+- `PUT /api/scenarios/{id}/design` e ruan krejt skenarin me nje kerkese: emrin, kohezgjatjen, trafikun dhe kufizimet.
+
 ### Rrjeti SUMO
 
-Backend-i perdor `backend/network/prishtina.net.xml` si parazgjedhje. Rrjeti eshte konvertuar me `netconvert --osm-files prishtina.osm --output.street-names --output-file prishtina.net.xml` nga [eksporti i qendres](https://api.openstreetmap.org/api/0.6/map?bbox=21.160,42.657,21.172,42.669). Te dhenat © [OpenStreetMap contributors, ODbL](https://www.openstreetmap.org/copyright).
+Backend-i perdor `backend/network/prishtina.net.xml` si parazgjedhje. Rrjeti i mbulon rruget per vetura prej Rrethit te Madh dhe Bulevardit Bill Klinton deri te qendra (21.134–21.174, 42.645–42.670). Te dhenat © [OpenStreetMap contributors, ODbL](https://www.openstreetmap.org/copyright).
+
+Per me e ndertuar prape, ekzekuto kete kerkese ne [Overpass Turbo](https://overpass-turbo.eu) dhe ruaje rezultatin si `prishtina.osm`:
+
+```
+[out:xml][timeout:120][bbox:42.6450,21.1340,42.6700,21.1740];
+way["highway"~"^(motorway|trunk|primary|secondary|tertiary|unclassified|residential|living_street|busway)(_link)?$"]->.roads;
+(.roads; .roads >; rel(bw.roads)["type"="restriction"];);
+out body;
+```
+
+Pastaj, me SUMO ne `PATH`, nga `backend` ekzekuto:
+
+```powershell
+python -m cityscope.build_network prishtina.osm network/prishtina.net.xml
+python -m cityscope.traffic_estimate network/prishtina.net.xml
+```
+
+Komanda e pare e nderton rrjetin dhe i rregullon semaforet:
+
+- Nje udhekryq i madh ka nje semafor, jo nga nje per secilen pjese te vogel qe e ka OpenStreetMap.
+- Koha e gjelber zgjatet kur vijne me shume vetura (6–50 s), dhe kthimi majtas e ka te gjelbren e vet.
+- Shiriti i majte para semaforit eshte vetem per kthim majtas kur ka shirita tjere per drejt.
+- Rruget e lagjeve e kane kufirin 30 km/h, qe veturat te mos i perdorin si rruge te shkurter.
+
+Kohet e verteta te semaforeve ne Prishtine nuk jane publike, prandaj keto jane te vleresuara.
+
+Offset-i i rrjetit mbetet i njejte, qe simulimet e vjetra te shfaqen ne vendin e duhur. Skenaret e vjeter perditesohen me nje klik ne harte.
+
+### Trafiku i Prishtines
+
+Komanda e dyte e ruan trafikun ne `backend/network/prishtina.traffic.json`. Numrat vijne nga keto burime:
+
+| Cka | Vlera | Burimi |
+| --- | --- | --- |
+| Numerimet ne 13 vende, pranvere 2017, ora 06–18 | p.sh. Bill Klinton 48 000, Fehmi Lladrovci 33 000 vetura | [Plani i mobilitetit te Prishtines (2019)](https://www.mobiliseyourcity.net/sites/default/files/2020-11/sump_pristina_final_report_en_a.pdf), faqe 26 |
+| Rritja prej 2017 | 1,75 here | Veturat e regjistruara: 273 862 ne 2017, 411 372 ne 2024 ([ASK](https://askapi.rks-gov.net/Custom/17b7960b-560f-4f8d-b5e1-ae287843a917.pdf), tabela 3), te vazhduara deri ne 2026 |
+
+Vetem dy numerime jane te shkruara ne raport. Te tjerat jane mesi i nje intervali ne harten e tij.
+
+Keto i kemi supozuar, sepse nuk ka te dhena publike:
+
+| Koha | Trafiku krahasuar me oren mesatare | Drejt qytetit |
+| --- | --- | --- |
+| Mengjesi (8–9) | 125% | 65% |
+| Mesdita | 60% | 50% |
+| Pasditja (16–17) | 125% | 35% |
+
+Programi i zgjedh 300 udhetime qe bashk i afrohen numerimeve. Rruget e udhetimeve i llogarit SUMO.
+
+Sa i sakte eshte: me trafikun e vitit 2017, ne rruget e numeruara kalojne rreth tre te katertat e veturave te matura. Ne piqet e sotme kalon rreth gjysma e atyre qe duan te kalojne. Te tjerat presin ne kolone ose jashte hartes. Prandaj rezultatet perdori per krahasim mes dy skenareve, jo si numra te sakte.
 
 ### Demo e mbylljes se Agim Ramadanit
 
-Me SUMO ne `PATH`, perdor nje rrjet te qendres se Prishtines me emrat e rrugeve. Nese ke eksportin [OpenStreetMap te zones](https://www.openstreetmap.org/export#map=15/42.663/21.165), mund ta kthesh ne rrjet SUMO. Nga `backend` ekzekuto:
+Me SUMO ne `PATH`, nga `backend` ekzekuto:
 
 ```powershell
-netconvert --osm-files prishtina.osm --output.street-names --output-file prishtina.net.xml
-python -m cityscope.demo prishtina.net.xml
+python -m cityscope.demo network/prishtina.net.xml
 ```
 
 Demoja zgjedh nje segment te Agim Ramadanit qe ka rruge alternative per vetura. Ekzekuton dy simulime prej 900 s me te njejten kerkese dhe me mbyllje 60–540 s vetem ne variant. Shfaq KPI-te dhe ruan `comparison.csv` ne `backend/runs/agim-ramadani-demo`. Trafiku i demos eshte i simuluar.
 
-Per me i hap rezultatet edhe ne frontend, nise backend-in me `CITYSCOPE_DB` te `runs/agim-ramadani-demo/demo.db` dhe `CITYSCOPE_RUNS_DIR` te `runs/agim-ramadani-demo/simulations`. Hape faqen e analizes dhe zgjedhi dy simulimet me ID-te qe shtyp demoja.
+Per me i hap rezultatet edhe ne frontend, nise backend-in me `CITYSCOPE_DB` te `runs/agim-ramadani-demo/demo.db` dhe `CITYSCOPE_RUNS_DIR` te `runs/agim-ramadani-demo/simulations`. Hape [harten](http://localhost:5173/app), shko te Rezultatet > Simulimet e meparshme dhe zgjedhi dy simulimet e demos.
 
 ## Frontend
 
@@ -87,6 +143,12 @@ npm run dev
 ```
 
 Hape [faqen](http://localhost:5173). Kerkesat me `/api` shkojne te backend-i ne portin 8000.
+
+Per simulim duhet SUMO. Nese nuk e ke te instaluar, mund ta shtosh ne mjedisin e backend-it me
+
+```powershell
+.\backend\.venv\Scripts\python.exe -m pip install eclipse-sumo==1.28.0
+```
 
 Per me ekzekutu testet dhe lint nga folderi `frontend`, perdor
 
