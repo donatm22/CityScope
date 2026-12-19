@@ -1,70 +1,75 @@
 import { useState } from 'react'
-import './LoginPage.css'
+import { Link, useNavigate } from 'react-router'
+import { apiPost } from '../shared/api.js'
+import Button from '../shared/Button.jsx'
+import Logo from '../shared/Logo.jsx'
+import { saveAccessToken } from '../shared/session.js'
+import { loginError } from './loginError.js'
 
 export default function LoginPage() {
+  const navigate = useNavigate()
   const [showPassword, setShowPassword] = useState(false)
-  const [identifierError, setIdentifierError] = useState('')
-  const [passwordError, setPasswordError] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
 
-  function validateIdentifier(event) {
-    const identifier = event.currentTarget.value.trim()
-    if (!identifier) {
-      setIdentifierError('Shkruani emailin ose emrin e përdoruesit.')
-    } else if (identifier.includes('@') && !/^[^\s@]+@[^\s@]+$/.test(identifier)) {
-      setIdentifierError('Shkruani një adresë emaili të vlefshme.')
-    } else {
-      setIdentifierError('')
+  async function login(event) {
+    event.preventDefault()
+    const data = new FormData(event.currentTarget)
+    setBusy(true)
+    setError('')
+    try {
+      const { access_token } = await apiPost('/auth/login', {
+        username: data.get('username').trim(),
+        password: data.get('password'),
+      })
+      saveAccessToken(access_token)
+      navigate('/app')
+    } catch (failure) {
+      setError(loginError(failure))
+      setBusy(false)
     }
   }
 
   return (
-    <section className="login-panel" aria-labelledby="login-title">
-      <h1 id="login-title">Hyr në CityScope</h1>
-      <p id="login-availability">
-        Hyrja nuk është e disponueshme. Serveri ende nuk ofron autentikim.
-      </p>
-      <form className="login-form" aria-describedby="login-availability"
-        onSubmit={(event) => event.preventDefault()}>
-        <div className="login-field">
-          <label htmlFor="login-identifier">Email ose emër përdoruesi</label>
+    <main className="card-page">
+      <Logo />
+      <form className="card" onSubmit={login}>
+        <h1>Hyr ne CityScope</h1>
+        <div className="field">
+          <label htmlFor="login-username">Perdoruesi</label>
           <input
-            id="login-identifier"
-            type="text"
+            id="login-username"
+            name="username"
             autoComplete="username"
             autoCapitalize="none"
             spellCheck={false}
             required
-            onBlur={validateIdentifier}
-            onChange={() => setIdentifierError('')}
-            aria-invalid={Boolean(identifierError)}
-            aria-describedby={identifierError ? 'login-identifier-error' : undefined}
           />
-          {identifierError && <p id="login-identifier-error" role="alert">{identifierError}</p>}
         </div>
-        <div className="login-field">
-          <label htmlFor="login-password">Fjalëkalimi</label>
-          <div className="login-password">
-            <input
-              id="login-password"
-              autoComplete="current-password"
-              required
-              type={showPassword ? 'text' : 'password'}
-              onBlur={(event) => setPasswordError(
-                event.currentTarget.validity.valueMissing ? 'Shkruani fjalëkalimin.' : '',
-              )}
-              onChange={() => setPasswordError('')}
-              aria-invalid={Boolean(passwordError)}
-              aria-describedby={passwordError ? 'login-password-error' : undefined}
-            />
-            <button type="button" aria-controls="login-password"
-              onClick={() => setShowPassword((visible) => !visible)}>
-              {showPassword ? 'Fshih' : 'Shfaq'}
-            </button>
-          </div>
-          {passwordError && <p id="login-password-error" role="alert">{passwordError}</p>}
+        <div className="field">
+          <label htmlFor="login-password">Fjalekalimi</label>
+          <input
+            id="login-password"
+            name="password"
+            type={showPassword ? 'text' : 'password'}
+            autoComplete="current-password"
+            required
+          />
         </div>
-        <button className="login-submit" type="submit" disabled>Hyr</button>
+        <label className="check">
+          <input
+            type="checkbox"
+            checked={showPassword}
+            onChange={(event) => setShowPassword(event.target.checked)}
+          />
+          Shfaqe fjalekalimin
+        </label>
+        {error && <p className="form-error" role="alert">{error}</p>}
+        <Button type="submit" variant="dark" size="large" wide disabled={busy}>
+          {busy ? 'Duke hyre…' : 'Hyr'}
+        </Button>
       </form>
-    </section>
+      <Link to="/app">Vazhdo pa hyrje</Link>
+    </main>
   )
 }

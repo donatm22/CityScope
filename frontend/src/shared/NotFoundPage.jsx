@@ -1,14 +1,14 @@
-import { Link } from 'react-router'
+import Button from './Button.jsx'
+import Logo from './Logo.jsx'
 
-function NotFoundPage() {
+export default function NotFoundPage() {
   return (
-    <>
-      <h1>Faqja nuk u gjet</h1>
-      <p>
-        <Link to="/">Kthehu te skenaret</Link>
-      </p>
-    </>
+    <main className="card-page">
+      <Logo />
+      <div className="card">
+        <h1>Faqja nuk u gjet</h1>
+        <Button variant="dark" size="large" to="/app">Hap harten</Button>
+      </div>
+    </main>
   )
 }
-
-export default NotFoundPage
