@@ -9,7 +9,7 @@ Moduli M2 merr nje skenar READY nga M1, e kthen ne skedare per SUMO, e ekzekuton
 
 - Prezantimi. Faqja e simulimit dhe `SimulationController`.
 - Logjika e biznesit. `SimulationService`, `RunExecutor`, integrimi me SUMO dhe njoftimi i M3.
-- Qasja ne te dhena. `RunRepository` ruan gjendjen dhe rezultatet e simulimit.
+- Qasja ne te dhena. `RunRepository` ruan gjendjen e simulimit ne SQLite. SUMO shkruan rezultatet ne dosjen e simulimit.
 
 
 ## S - Gjendjet
@@ -78,7 +78,7 @@ Moduli M2 merr nje skenar READY nga M1, e kthen ne skedare per SUMO, e ekzekuton
 ### Sherbimet e kerkuara
 
 - `ScenarioProvider.get_snapshot()` (M1) - merr kopjen e skenarit per simulim.
-- `RoadNetworkService.net_file_path()` (common) - skedari i rrjetit rrugor per SUMO.
+- Skedari i rrjetit rrugor (`.net.xml`) merret nga konfigurimi i aplikacionit.
 - Programi SUMO, i kontrolluar permes TraCI.
 
 ## P - Vetite
@@ -105,7 +105,7 @@ Moduli M2 merr nje skenar READY nga M1, e kthen ne skedare per SUMO, e ekzekuton
 
 - M2 perdor `ScenarioProvider` te M1.
 - M3 perdor `SimulationResultsProvider` te M2 dhe njoftohet nga M2.
-- M2 perdor `common` dhe kontrollon programin SUMO permes TraCI.
+- M2 perdor skedarin e rrjetit dhe kontrollon programin SUMO permes TraCI.
 
 ## Arsyetimi
 
