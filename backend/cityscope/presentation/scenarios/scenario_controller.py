@@ -29,11 +29,14 @@ class ScenarioDetails(BaseModel):
     seed: int = Field(ge=-(2**63), le=SQLITE_INT_MAX)
 
 
-class ScenarioResponse(ScenarioDetails):
-    id: int
-    status: ScenarioStatus
+class ScenarioDesign(ScenarioDetails):
     traffic_flows: tuple[TrafficFlow, ...]
     restrictions: tuple[RestrictionSpec, ...]
+
+
+class ScenarioResponse(ScenarioDesign):
+    id: int
+    status: ScenarioStatus
 
 
 class VariantRequest(BaseModel):
@@ -58,6 +61,9 @@ class ScenarioController:
         )
         self.router.add_api_route("/{scenario_id}", self.get_scenario, methods=["GET"])
         self.router.add_api_route("/{scenario_id}", self.update_scenario, methods=["PUT"])
+        self.router.add_api_route(
+            "/{scenario_id}/design", self.replace_design, methods=["PUT"]
+        )
         self.router.add_api_route(
             "/{scenario_id}/flows", self.add_flow, methods=["POST"], status_code=201
         )
@@ -112,6 +118,20 @@ class ScenarioController:
         with _handle_scenario_errors():
             scenario = self._service.update_scenario(
                 scenario_id, request.name, request.duration_s, request.seed
+            )
+        return self._to_response(scenario)
+
+    def replace_design(
+        self, scenario_id: ScenarioId, request: ScenarioDesign
+    ) -> ScenarioResponse:
+        with _handle_scenario_errors():
+            scenario = self._service.replace_design(
+                scenario_id,
+                request.name,
+                request.duration_s,
+                request.seed,
+                request.traffic_flows,
+                request.restrictions,
             )
         return self._to_response(scenario)
 

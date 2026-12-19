@@ -78,6 +78,13 @@ class Scenario:
         self._duration_s = duration_s
         self._random_seed = random_seed
 
+    def replace_content(
+        self, flows: Iterable[TrafficFlow], restrictions: Iterable[Restriction]
+    ) -> None:
+        self.mark_draft()
+        self._traffic_flows = list(flows)
+        self._restrictions = list(restrictions)
+
     def add_flow(self, flow: TrafficFlow) -> None:
         self.mark_draft()
         self._traffic_flows.append(flow)
