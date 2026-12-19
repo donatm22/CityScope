@@ -1,31 +1,29 @@
 import { lazy, Suspense } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
-import AnalysisPage from './analysis/AnalysisPage.jsx'
 import LoginPage from './auth/LoginPage.jsx'
-import ScenariosPage from './scenarios/ScenariosPage.jsx'
-import Layout from './shared/Layout.jsx'
+import LandingPage from './landing/LandingPage.jsx'
 import NotFoundPage from './shared/NotFoundPage.jsx'
-import SimulationPage from './simulation/SimulationPage.jsx'
+import './shared/ui.css'
 
-const MapPage = lazy(() => import('./map/MapPage.jsx'))
+const DashboardPage = lazy(() => import('./dashboard/DashboardPage.jsx'))
+// The old pages are now panels of one dashboard.
+const OLD_PATHS = ['scenarios', 'map', 'simulation', 'analysis']
 
 function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route element={<Layout />}>
-          <Route index element={<Navigate to="/scenarios" replace />} />
-          <Route path="scenarios" element={<ScenariosPage />} />
-          <Route path="map" element={
-            <Suspense fallback={<p role="status">Duke ngarkuar hartën…</p>}>
-              <MapPage />
-            </Suspense>
-          } />
-          <Route path="simulation" element={<SimulationPage />} />
-          <Route path="analysis" element={<AnalysisPage />} />
-          <Route path="login" element={<LoginPage />} />
-          <Route path="*" element={<NotFoundPage />} />
-        </Route>
+        <Route index element={<LandingPage />} />
+        <Route path="app" element={
+          <Suspense fallback={<p role="status" className="page-loading">Duke hapur harten…</p>}>
+            <DashboardPage />
+          </Suspense>
+        } />
+        <Route path="login" element={<LoginPage />} />
+        {OLD_PATHS.map((path) => (
+          <Route key={path} path={path} element={<Navigate to="/app" replace />} />
+        ))}
+        <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </BrowserRouter>
   )
