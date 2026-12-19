@@ -1,5 +1,9 @@
+import json
 from collections import deque
 from collections.abc import Collection
+from dataclasses import dataclass
+from enum import StrEnum
+from functools import cached_property
 from pathlib import Path
 from typing import Protocol
 
@@ -29,8 +33,33 @@ class RoadNetwork(Protocol):
         ...
 
 
+class Period(StrEnum):
+    """When the normal traffic happens."""
+
+    MORNING = "morning"
+    MIDDAY = "midday"
+    EVENING = "evening"
+
+
+@dataclass(frozen=True)
+class TrafficRoute:
+    """Normal traffic between two places."""
+
+    origin_edge_id: str
+    destination_edge_id: str
+    vehicles_per_hour: dict[Period, int]
+    segment_ids: tuple[str, ...]
+
+
+def traffic_file(network_file: Path) -> Path:
+    """Return the file next to the network with its normal traffic."""
+
+    return network_file.with_name(network_file.name.split(".")[0] + ".traffic.json")
+
+
 class RoadNetworkService:
     def __init__(self, path: Path) -> None:
+        self._traffic_file = traffic_file(path)
         self._net = sumolib.net.readNet(str(path))
 
     def get_segment(self, segment_id: str):
@@ -61,6 +90,42 @@ class RoadNetworkService:
                     visited.add(target.getID())
         return False
 
+    def find_route(self, origin_id: str, destination_id: str) -> tuple[str, ...]:
+        """Return the segments of the fastest route for a car.
+
+        Raises:
+            ValueError: If a segment is unknown or there is no route.
+        """
+
+        route, _ = self._net.getFastestPath(
+            self.get_segment(origin_id),
+            self.get_segment(destination_id),
+            vClass="passenger",
+        )
+        if not route:
+            raise ValueError(f"No route from {origin_id} to {destination_id}")
+        return tuple(edge.getID() for edge in route)
+
+    @cached_property
+    def normal_traffic(self) -> tuple[TrafficRoute, ...]:
+        """Traffic from `cityscope.traffic_estimate`, or nothing without a file."""
+
+        if not self._traffic_file.exists():
+            return ()
+        routes = json.loads(self._traffic_file.read_text(encoding="utf-8"))
+        return tuple(
+            TrafficRoute(
+                origin_edge_id=route["origin_edge_id"],
+                destination_edge_id=route["destination_edge_id"],
+                vehicles_per_hour={
+                    Period(period): vehicles
+                    for period, vehicles in route["vehicles_per_hour"].items()
+                },
+                segment_ids=tuple(route["segment_ids"]),
+            )
+            for route in routes
+        )
+
     def segments_geojson(self) -> dict:
         features = []
         if self._net.hasGeoProj():
@@ -71,7 +136,14 @@ class RoadNetworkService:
                     {
                         "type": "Feature",
                         "id": edge.getID(),
-                        "properties": {"id": edge.getID(), "name": edge.getName()},
+                        "properties": {
+                            "id": edge.getID(),
+                            "name": edge.getName(),
+                            "length_m": round(edge.getLength(), 1),
+                            "lanes": edge.getLaneNumber(),
+                            "priority": edge.getPriority(),
+                            "opposite_id": _opposite_id(edge),
+                        },
                         "geometry": {
                             "type": "LineString",
                             "coordinates": [
@@ -82,3 +154,16 @@ class RoadNetworkService:
                     }
                 )
         return {"type": "FeatureCollection", "features": features}
+
+
+def _opposite_id(edge) -> str | None:
+    """Return the same road in the other direction, if cars can use it."""
+
+    for other in edge.getToNode().getOutgoing():
+        if (
+            other.getToNode() == edge.getFromNode()
+            and other.getName() == edge.getName()
+            and other.allows("passenger")
+        ):
+            return other.getID()
+    return None
