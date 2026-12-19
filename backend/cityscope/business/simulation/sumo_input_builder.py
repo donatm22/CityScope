@@ -18,6 +18,14 @@ from cityscope.business.scenarios.traffic_flow import TrafficFlow
 
 _VEHICLE_CLASSES = {"CAR": "passenger", "BUS": "bus", "TRUCK": "truck"}
 
+# City drivers start faster and stop closer than the SUMO defaults. With them
+# the network carries more of the traffic that was counted in Prishtina.
+_CITY_DRIVER = {
+    "accel": "3.0",
+    "minGap": "1.5",
+    "speedFactor": "normc(1.1,0.1,0.8,1.4)",
+}
+
 
 @dataclass(frozen=True)
 class SumoInputBundle:
@@ -93,7 +101,10 @@ class SumoInputBuilder:
         for name in sorted({flow.vehicle_class for flow in flows}):
             if name not in _VEHICLE_CLASSES:
                 raise ValueError(f"Unsupported vehicle class: {name}")
-            ET.SubElement(routes, "vType", id=name, vClass=_VEHICLE_CLASSES[name])
+            driver = _CITY_DRIVER if name == "CAR" else {}
+            ET.SubElement(
+                routes, "vType", id=name, vClass=_VEHICLE_CLASSES[name], **driver
+            )
 
         for index, flow in enumerate(sorted(flows, key=lambda item: item.begin_s)):
             if (
@@ -116,6 +127,9 @@ class SumoInputBuilder:
                     "begin": str(flow.begin_s),
                     "end": str(flow.end_s),
                     "vehsPerHour": str(flow.vehicles_per_hour),
+                    # Cars are already driving when they enter the map.
+                    "departLane": "best",
+                    "departSpeed": "max",
                 },
             )
         return routes
@@ -181,6 +195,10 @@ class SumoInputBuilder:
         ET.SubElement(random, "seed", value=str(self.seed))
         routing = ET.SubElement(config, "routing")
         ET.SubElement(routing, "device.rerouting.mode", value="8")
+        # Some drivers look for a faster route every two minutes, like with a phone.
+        ET.SubElement(routing, "device.rerouting.probability", value="0.6")
+        ET.SubElement(routing, "device.rerouting.period", value="120")
+        ET.SubElement(routing, "device.rerouting.adaptation-steps", value="60")
         return config
 
 
