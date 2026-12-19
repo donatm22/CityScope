@@ -118,8 +118,8 @@ Nese nje para-kusht nuk plotesohet, metoda e hedh `ValueError`.
 
 ## P - Vetite
 
-- KPI-te jane gati brenda 10 sekondash mbas simulimit.
-- I njejti simulim jep gjithmone te njejtat KPI.
+- Sipas QS-C2, raporti KPI duhet te jete gati brenda 10 sekondave pas simulimit.
+- Per te njejtat te dhena te udhetimeve priten te njejtat vlera te treguesve.
 - Nje KPI i ri shtohet me nje klase te re `KpiCalculator`.
 - S'krahasohen simulime me rrjete te ndryshme.
 
@@ -133,6 +133,6 @@ Nese nje para-kusht nuk plotesohet, metoda e hedh `ValueError`.
 
 Te dhenat per krahasueshmerine i marrim prej `RunInfo` edhe jo prej `ScenarioProvider`, sepse skenari mundet me u ndryshu mbas simulimit, ndersa `RunInfo` e pershkruan ate qe vertet u ekzekutu. Rrjedhat krahasohen me hash, keshtu M3 s'ka nevoje me i njoh klasat e M1 (**fshehja e informacionit**).
 
-Ne fillim i kishim te gjithe treguesit ne nje metode te madhe ne `AnalysisService`. Kjo do te ishte ma e shkurte, por cdo KPI i ri do te kerkonte ndryshim te asaj metode. Me modelin Strategy, cdo KPI esht nje klase qe e implementon `KpiCalculator`, edhe shtimi i nje KPI-je te ri s'i prek klasat qe jane (**ndryshueshmeria**, **modulet e vogla**).
+Me modelin Strategy, secili tregues ka klasen e vet qe zbaton KpiCalculator. Per shembull, koha mesatare e udhetimit dhe shpejtesia mesatare llogariten vecmas.
 
-Analizen e nisim automatikisht kur M2 njofton qe simulimi mbaroi, ne vend qe perdoruesi me shtyp nje buton. Keshtu raporti esht gati kur perdoruesi i hap rezultatet. M3 i lexon rezultatet vetem permes `SimulationResultsProvider` edhe s'i njeh skedaret e SUMO-s (**fshehja e informacionit**). Krahasimi lejohet vetem per simulime me te njejtin rrjet edhe te njejten kohezgjatje, sepse perndryshe numrat s'kane kuptim.
+Analizen e nisim automatikisht kur M2 njofton qe simulimi mbaroi, ne vend qe perdoruesi me shtyp nje buton. M3 i lexon rezultatet vetem permes `SimulationResultsProvider` edhe s'i njeh skedaret e SUMO-s (**fshehja e informacionit**). Krahasimi lejohet vetem per simulime me te njejtin rrjet edhe te njejten kohezgjatje, sepse perndryshe numrat s'kane kuptim.

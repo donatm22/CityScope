@@ -33,7 +33,7 @@ Shembulli jone kryesor: e krahasojme trafikun normal me rastin kur nje drejtim i
 
 ### Tregu i synuar
 
-Komunat ne Kosove qe s'kane para per programe komerciale si PTV Vissim, edhe universitetet. CityScope perdor vetem softuer edhe te dhena falas.
+CityScope u drejtohet komunave te Kosoves qe kane buxhet te kufizuar per licenca komerciale dhe universiteteve qe studiojne trafikun urban.
 
 ### Kerkesat funksionale
 
@@ -54,9 +54,9 @@ Komunat ne Kosove qe s'kane para per programe komerciale si PTV Vissim, edhe uni
 
 ### Kerkesat jofunksionale
 
-- **Performanca:** nje simulim prej 900 sekondash duhet me perfundu per ma pak se 2 minuta.
+- **Performanca:** synimi eshte qe 900 sekonda simulim te perfundojne brenda 120 sekondave.
 - **Besueshmeria:** nese SUMO deshton, vetem ai simulim shenohet si i deshtuar, aplikacioni vazhdon me punu.
-- **Saktesia:** i njejti skenar jep te njejtat rezultate.
+- **Saktesia:** me te njejtin rrjet, hyrje dhe fare te rastesise priten te njejtat rezultate.
 - **Modifikueshmeria:** lloje te reja kufizimesh ose treguesish shtohen lehte.
 - **Perdorshmeria:** nje perdorues i ri e krijon nje skenar me mbyllje brenda 3 minutave.
 

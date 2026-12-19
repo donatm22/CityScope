@@ -101,7 +101,7 @@ Nese nje para-kusht nuk plotesohet, metoda e hedh `ValueError` (perjashtim i Pyt
 
 ## P - Vetite
 
-- Validimi zgjat ma pak se 1 sekonde.
+- Synimi eshte qe validimi i skenarit te zgjase me pak se nje sekonde.
 - Skenari i pavlefshem s'arrin kurre te simulimi, sepse `get_snapshot` punon vetem per skenare READY.
 - Lloj i ri kufizimi shtohet me nje klase te re edhe nje regjistrim ne `RestrictionFactory`.
 

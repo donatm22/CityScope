@@ -45,7 +45,7 @@
 
 **I - Nderfaqet:** metodat publike me tipet jane ne diagramin e klasave; ma te rendesishmet pershkruhen ne op-specs ma poshte.
 
-**P - Vetite:** udhetimet lexohen vetem nje here edhe te gjithe kalkulatoret llogarisin njekohesisht, prandaj analiza esht e shpejte (brenda 10 s).
+**P - Vetite:** Udhetimet lexohen nje here. Synimi QS-C2 eshte qe raporti te jete gati brenda 10 sekondave pas simulimit.
 
 **R - Marredheniet:** AnalysisTrigger e implementon SimulationRunListener te M2. AnalysisService e perdor SimulationResultsProvider te M2 (`iter_trip_records`). ComparisonService e perdor SimulationResultsProvider te M2 (`get_run_info`) edhe ScenarioProvider te M1 (`get_summary`). Kalkulatoret e implementojne KpiCalculator. ScenarioComparison i agregon 2 KpiReport (baza edhe varianti).
 
@@ -72,7 +72,7 @@ Krahasueshmeria (`check_comparability(base, variant)`):
 2. Perndryshe, nese `random_seed` ose `flows_hash` ndryshojne: WITH_WARNINGS.
 3. Perndryshe: FULL.
 
-Krahasimi: per cdo KPI `delta = variant - baze` edhe `perqindja = 100 x delta / baze` (nese `baze = 0`, perqindja s'llogaritet).
+Krahasimi: per cdo KPI `delta = variant - baze` edhe `perqindja = 100 x delta / baze` (nese `baze = 0`, percent_change kthen None dhe fusha delta_percent mbetet bosh ne CSV).
 
 Segmentet ma te prekura: per cdo segment qe esht ne te dy raportet, `segment_deltas[id] = koha ne variant - koha ne baze`. `most_affected_segments(n)` i rendit prej ndryshimit ma te madh edhe i kthen `n` te paret qe jane ngadalsu (`delta > 0`). Segmenti qe s'ka kalime ne njerin simulim (p.sh. i mbyllun gjate gjithe kohes) nuk hyn ne liste.
 

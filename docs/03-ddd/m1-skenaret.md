@@ -40,7 +40,7 @@
 
 **I - Nderfaqet:** metodat publike me tipet jane ne diagramin e klasave; ma te rendesishmet pershkruhen ne op-specs ma poshte.
 
-**P - Vetite:** ScenarioService s'mban gjendje, prandaj mundet me u perdor prej shume kerkesave njekohesisht. Validimi zgjat ma pak se 1 s.
+**P - Vetite:** ScenarioService s'mban gjendje, prandaj mundet me u perdor prej shume kerkesave njekohesisht. Synimi eshte qe validimi i skenarit te zgjase me pak se nje sekonde.
 
 **R - Marredheniet:** ScenarioService e implementon ScenarioProvider edhe e perdor RestrictionFactory, ScenarioValidator dhe ScenarioRepository. DirectionClosure dhe SpeedReduction e trashegojne Restriction. Scenario i permban (kompozim) TrafficFlow edhe Restriction.
 

@@ -1,19 +1,19 @@
-# Kërkesa 3 - Dokumenti i dizajnit të detajuar (DDD)
+# Kerkesa 3 - Dokumenti i dizajnit te detajuar (DDD)
 
 **CityScope**
 Bledar Terbunja (M1), Donat Mustafa (M2), Jon Kovaci (M3)
 
-Secili anëtar dokumenton diagramin e klasave, DeSCRIPTR-in dhe specifikimet e operacioneve për modulin e vet.
+Secili anetar dokumenton diagramin e klasave, DeSCRIPTR-in dhe specifikimet e operacioneve per modulin e vet.
 
-- M1 - Dizajni i skenarëve (Bledar Terbunja)
+- M1 - Dizajni i skenareve (Bledar Terbunja)
 - M2 - Simulimi dhe riprodhimi (Donat Mustafa)
 - M3 - Analiza dhe krahasimi (Jon Kovaci)
 
-## 1. Niveli i mesëm
+## 1. Niveli i mesem
 
 Secili modul dokumentohet me diagramin e klasave dhe DeSCRIPTR-in.
 
-## 2. Niveli i ulët
+## 2. Niveli i ulet
 
 ### 2.1 Paketat
 
@@ -23,33 +23,33 @@ Ne backend, M1 dhe M3 kane paketat scenarios dhe analysis ne secilen shtrese. M2
 
 [7.2 Modeli i te dhenave (ERD)](erd.md)
 
-Faqet web ndahen në `scenarios`, `simulation`, `analysis` dhe `shared`.
+Faqet web ndahen ne `scenarios`, `simulation`, `analysis` dhe `shared`.
 
 
 ### 2.2 Specifikimet e operacioneve
 
-Secili modul dokumenton para-kushtet dhe pas-kushtet e operacioneve për të paktën një klasë.
+Secili modul dokumenton para-kushtet dhe pas-kushtet e operacioneve per te pakten nje klase.
 
 ### 2.3 Modelet e projektimit
 
-| Modeli | Moduli | Klasat | Pse e përdorim |
+| Modeli | Moduli | Klasat | Pse e perdorim |
 |---|---|---|---|
-| Factory | M1 | RestrictionFactory | Krijon llojin e duhur të kufizimit (DirectionClosure ose SpeedReduction) |
+| Factory | M1 | RestrictionFactory | Krijon llojin e duhur te kufizimit (DirectionClosure ose SpeedReduction) |
 | Observer | M2, M3 | RunEventPublisher, SimulationRunListener, AnalysisTrigger | M2 njofton M3 kur mbaron simulimi, pa e njohur M3 direkt |
-| Strategy | M3 | KpiCalculator, AverageSpeedCalculator, AverageTravelTimeCalculator | Çdo KPI llogaritet nga një klasë e veçantë, me të njëjtën ndërfaqe |
-| Facade | M1, M2, M3 | ScenarioService, SimulationService, AnalysisService | Secili modul ka një klasë kryesore që e përdorin të tjerët |
-| Adapter | M2 | SumoTraciEngine | Përshtat TraCI-n e SUMO-s në ndërfaqen tonë SimulationEngine |
+| Strategy | M3 | KpiCalculator, AverageSpeedCalculator, AverageTravelTimeCalculator | Cdo KPI llogaritet nga nje klase e vecante, me te njejten nderfaqe |
+| Facade | M1, M2, M3 | ScenarioService, SimulationService, AnalysisService | Secili modul ka nje klase kryesore qe e perdorin te tjeret |
+| Adapter | M2 | SumoTraciEngine | Pershtat TraCI-n e SUMO-s ne nderfaqen tone SimulationEngine |
 
-## 3. Hartimi ndërmjet modeleve
+## 3. Hartimi ndermjet modeleve
 
 ### Nga modeli konceptual te klasat
 
-| Koncepti | Klasa në dizajn | Paketa |
+| Koncepti | Klasa ne dizajn | Paketa |
 |---|---|---|
 | RoadSegment | RoadNetworkService | business.common |
 | Scenario | Scenario | business.scenarios |
 | TrafficFlow | TrafficFlow | business.scenarios |
-| Restriction, DirectionClosure, SpeedReduction | të njëjtat klasa | business.scenarios |
+| Restriction, DirectionClosure, SpeedReduction | te njejtat klasa | business.scenarios |
 | SimulationRun | SimulationRun | business.simulation |
 | VehicleTrip | rezultatet nga `iter_trip_records()` | business.simulation |
 | KpiReport | KpiReport | business.analysis |
@@ -71,18 +71,18 @@ Figura 1 dallon tete konceptet e analizes nga klasat e dizajnit. RoadSegment dhe
 
 | Termi | Kuptimi |
 |---|---|
-| Skenar (Scenario) | Rrjedhat e trafikut, kufizimet dhe kohëzgjatja e simulimit |
-| Skenari bazë | Skenari me trafik normal, me të cilin krahasohen të tjerët |
-| Variant | Skenar i krijuar nga skenari bazë, me ndryshime (p.sh. mbyllje) |
-| Rrjedhë trafiku (TrafficFlow) | Automjete në orë nga një origjinë te një destinacion |
-| Kufizim (Restriction) | Mbyllje ose ulje shpejtësie në një segment për një kohë |
-| Segment rrugor (RoadSegment) | Pjesë e rrugës me një drejtim ndërmjet dy kryqëzimeve |
-| Simulim (SimulationRun) | Një ekzekutim i skenarit në SUMO |
-| KPI | Tregues i trafikut, p.sh. shpejtësia mesatare |
-| Koha e humbur (time loss) | Sa më shumë zgjati udhëtimi për shkak të trafikut |
-| Snapshot | Kopje e skenarit që nuk ndryshon më |
-| Fara e rastësisë (seed) | Numër që bën që simulimi të japë të njëjtat rezultate |
-| SUMO | Program falas për simulimin e trafikut |
-| TraCI | Mënyra si programi ynë komunikon me SUMO gjatë simulimit |
-| OSM (OpenStreetMap) | Hartë falas nga e cila marrim rrugët |
-| DeSCRIPTR | Dekompozimi, Gjendjet, Bashkëpunimet, Përgjegjësitë, Ndërfaqja, Vetitë, Kalimet, Marrëdhëniet |
+| Skenar (Scenario) | Rrjedhat e trafikut, kufizimet dhe kohezgjatja e simulimit |
+| Skenari baze | Skenari me trafik normal, me te cilin krahasohen te tjeret |
+| Variant | Skenar i krijuar nga skenari baze, me ndryshime (p.sh. mbyllje) |
+| Rrjedhe trafiku (TrafficFlow) | Automjete ne ore nga nje origjine te nje destinacion |
+| Kufizim (Restriction) | Mbyllje ose ulje shpejtesie ne nje segment per nje kohe |
+| Segment rrugor (RoadSegment) | Pjese e rruges me nje drejtim ndermjet dy kryqezimeve |
+| Simulim (SimulationRun) | Nje ekzekutim i skenarit ne SUMO |
+| KPI | Tregues i trafikut, p.sh. shpejtesia mesatare |
+| Koha e humbur (time loss) | Sa me shume zgjati udhetimi per shkak te trafikut |
+| Snapshot | Kopje e skenarit qe nuk ndryshon me |
+| Fara e rastesise (seed) | Numer qe ben qe simulimi te jape te njejtat rezultate |
+| SUMO | Program falas per simulimin e trafikut |
+| TraCI | Menyra si programi yne komunikon me SUMO gjate simulimit |
+| OSM (OpenStreetMap) | Harte falas nga e cila marrim rruget |
+| DeSCRIPTR | Dekompozimi, Gjendjet, Bashkepunimet, Pergjegjesite, Nderfaqja, Vetite, Kalimet, Marredheniet |
