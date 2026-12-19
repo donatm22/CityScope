@@ -1,0 +1,380 @@
+.landing {
+  --side: clamp(20px, 5.6vw, 80px);
+  overflow-x: clip;
+}
+
+.announcement {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 36px;
+  padding: 6px 16px;
+  background: var(--blue);
+  font: 500 13px/1.3 var(--mono);
+  text-align: center;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.announcement:hover span {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.announcement svg {
+  flex: none;
+}
+
+.hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 460px;
+  padding: 0 var(--side) 36px;
+  background: var(--sky);
+  isolation: isolate;
+}
+
+.skyline {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+}
+
+.skyline path {
+  stroke: var(--blue);
+  vector-effect: non-scaling-stroke;
+}
+
+.skyline-wall {
+  fill: var(--sky);
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+}
+
+.skyline-grid {
+  fill: none;
+  stroke-width: 0.8;
+}
+
+.landing-nav {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 40px;
+  min-height: 76px;
+}
+
+.landing-nav ul {
+  display: flex;
+  gap: 28px;
+}
+
+/* The towers pass behind the links, so the text needs its own ground. */
+.landing-nav li a,
+.landing-github {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 0;
+  border-bottom: 1.5px solid transparent;
+  background: var(--sky);
+  font: 500 13px/1.4 var(--mono);
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.landing-nav li a:hover,
+.landing-nav li a[aria-current],
+.landing-github:hover {
+  border-color: currentColor;
+}
+
+.landing-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.landing-github {
+  margin-right: 8px;
+}
+
+.hero h1 {
+  margin-top: auto;
+  padding-top: 28px;
+  font-size: clamp(46px, 7.1vw, 102px);
+  font-weight: 560;
+  letter-spacing: -0.045em;
+  line-height: 0.94;
+}
+
+.intro {
+  padding: 56px var(--side) 48px;
+  background: var(--night);
+  color: var(--paper);
+}
+
+.intro-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px 48px;
+  margin-bottom: 48px;
+}
+
+.intro-head p {
+  font-size: clamp(20px, 1.9vw, 27px);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+
+.intro-head p span,
+.intro-note {
+  color: #a9b4ba;
+}
+
+.intro-head p span {
+  display: block;
+}
+
+.intro-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.intro .button-light {
+  color: var(--ink);
+}
+
+.intro-note {
+  margin-top: 16px;
+  font-size: 14px;
+}
+
+.preview {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  padding: clamp(16px, 3.4vw, 48px);
+  border-radius: 10px;
+  background: var(--steel);
+}
+
+.preview-window {
+  overflow: hidden;
+  margin: 0;
+  border-radius: 8px;
+  background: #171b1e;
+}
+
+.preview-window figcaption {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 40px;
+  padding: 0 14px;
+  background: #22282c;
+  font: 500 12px/1 var(--mono);
+  text-transform: uppercase;
+}
+
+.preview-dots {
+  display: flex;
+  gap: 6px;
+}
+
+.preview-dots i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #4a555c;
+}
+
+.preview-closed {
+  color: #ff8a80;
+}
+
+.preview-window canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1000 / 720;
+}
+
+.preview-window dl {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-top: 1px solid #2c3439;
+}
+
+.preview-window dl div {
+  padding: 12px 14px;
+}
+
+.preview-window dl div + div {
+  border-left: 1px solid #2c3439;
+}
+
+.preview-window dt {
+  color: #a9b4ba;
+  font-size: 13px;
+}
+
+.preview-window dd {
+  font: 500 20px/1.3 var(--mono);
+  letter-spacing: -0.03em;
+}
+
+.steps {
+  padding: clamp(56px, 8vw, 112px) var(--side);
+}
+
+.steps h2,
+.closing h2 {
+  font-size: clamp(32px, 4.2vw, 60px);
+  font-weight: 560;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+.steps ol {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+  gap: 40px 24px;
+  margin-top: clamp(32px, 4vw, 56px);
+}
+
+.steps h3 {
+  margin: 20px 0 6px;
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.steps li p {
+  max-width: 34ch;
+  color: var(--muted);
+}
+
+.step-picture {
+  display: block;
+  width: 100%;
+  border-radius: 6px;
+  background: var(--sky);
+}
+
+.step-picture path {
+  fill: none;
+}
+
+.step-picture .road {
+  stroke: #fff;
+  stroke-width: 14;
+}
+
+.step-picture .road-closed {
+  stroke: var(--closed);
+  stroke-width: 14;
+}
+
+.step-picture .road-slow {
+  stroke: var(--slow);
+  stroke-width: 14;
+}
+
+.step-picture .pointer {
+  fill: var(--ink);
+  stroke: #fff;
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+
+.step-picture .track {
+  stroke: #fff;
+  stroke-width: 6;
+}
+
+.step-picture .track-filled {
+  stroke: var(--blue);
+  stroke-width: 6;
+}
+
+.step-picture .thumb {
+  fill: #fff;
+  stroke: var(--ink);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+
+.step-picture .divider {
+  stroke: var(--ink);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 5;
+}
+
+.step-picture text {
+  fill: var(--ink);
+  font: 500 15px var(--mono);
+  text-anchor: middle;
+}
+
+.closing {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: clamp(40px, 5vw, 72px) var(--side);
+  background: var(--sky);
+}
+
+.landing-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 40px;
+  padding: 28px var(--side);
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.landing-footer .logo {
+  color: var(--ink);
+}
+
+@media (max-width: 960px) {
+  .landing-nav {
+    grid-template-columns: 1fr auto;
+    gap: 16px;
+  }
+
+  .landing-nav ul,
+  .landing-github {
+    display: none;
+  }
+
+  .preview {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 520px) {
+  .landing-nav .button {
+    padding-right: 12px;
+  }
+
+  .landing-nav .button .key {
+    display: none;
+  }
+
+  .skyline {
+    opacity: 0.6;
+  }
+}
