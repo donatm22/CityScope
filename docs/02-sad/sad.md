@@ -13,7 +13,7 @@ Sistemi i ka tre module, nje per secilin anetar te grupit:
 | M2 - Simulimi dhe riprodhimi (`simulation`) | Donat Mustafa | Ekzekutimi i skenarit ne SUMO edhe shfaqja e levizjes se automjeteve ne harten 3D |
 | M3 - Analiza dhe krahasimi (`analysis`) | Jon Kovaci | Llogaritja e treguesve (shpejtesia, koha e udhetimit) edhe krahasimi i skenareve |
 
-Autentifikimi, ngarkimi i rrjetit rrugor prej OSM, lidhja me bazen edhe konfigurimi nuk jane module. Keto jane ne paketen `common` dhe i bon i gjithe grupi bashk.
+Rrjeti rrugor, autentifikimi dhe lidhja me bazen perdoren nga aplikacioni si sherbime te perbashketa. Rrjeti gjendet ne `business.common`, autentifikimi ne paketat `auth`, ndersa lidhjen me SQLite e hap `data.database`.
 
 ## 1. Permbledhja e produktit
 
@@ -66,39 +66,36 @@ Python me FastAPI (backend), SUMO me TraCI (simulimi), SQLite (baza e te dhenave
 
 ## 2. Stili arkitekturor
 
-E kemi zgjedh **stilin shtresor** me tri shtresa. Nje shtrese e thirr vetem shtresen poshte saj. Modulet flasin me njeri-tjetrin vetem ne shtresen `business` dhe vetem permes nderfaqeve (interface).
+CityScope ka tri shtresa. Ne shfletues, analisti nderton skenarin, ndjek simulimin dhe krahason rezultatet. Kontrolluesit FastAPI i percjellin kerkesat te sherbimet e modulit perkates. Sherbimet perdorin depot per SQLite. M2 menaxhon edhe skedaret e SUMO-s ne dosjen e secilit simulim.
 
 ### 2.1 Pergjegjesite e shtresave
 
-| Shtresa | Pergjegjesite |
+| Shtresa | Pergjegjesia ne CityScope |
 |---|---|
-| presentation | Faqet web edhe kontrolleret REST. Merr kerkesat e perdoruesit, i dergon te `business` edhe e kthen pergjigjen. Nuk ka logjike te aplikacionit. |
-| business | Logjika e aplikacionit: skenaret, simulimi me SUMO, llogaritja e KPI-ve. Ketu jane nderfaqet ndermjet moduleve. |
-| data | Ruajtja edhe leximi i te dhenave ne SQLite edhe ne skedare. Vetem kjo shtrese e njeh bazen. |
-
-**Ku vendoset cdo modul:**
-
-| Moduli | presentation | business | data |
-|---|---|---|---|
-| M1 | ScenarioController, faqja e editimit te skenarit | ScenarioService, Scenario, RestrictionFactory, ScenarioValidator | ScenarioRepository |
-| M2 | SimulationController, faqja e simulimit dhe riprodhimit | SimulationService, RunExecutor, SumoTraciEngine, RunEventPublisher | RunRepository |
-| M3 | AnalysisController, faqja e krahasimit | AnalysisService, KpiCalculator, ComparisonService | AnalysisRepository |
-
-**Pse ky stil:** secili modul kalon neper te tria shtresat, keshtu cdo student e ka pjesen e vet ne secilen shtrese. Pjesa me SUMO mbetet e ndame prej nderfaqes se perdoruesit. Logjika mundet me u testu pa SUMO edhe pa shfletues.
+| Prezantimi | Komponentet React ne `frontend/src` shfaqin harten, skenarin dhe rezultatet. Kontrolluesit ne `cityscope.presentation` pranojne kerkesat HTTP dhe kthejne pergjigjet. |
+| Logjika e aplikacionit | Paketat ne `cityscope.business` validojne skenarin, drejtojne simulimin dhe llogaritin treguesit. Ketu percaktohen kontratat mes moduleve. |
+| Ruajtja | Depot ne `cityscope.data` lexojne dhe shkruajne skenaret, gjendjen e simulimeve, raportet dhe krahasimet ne SQLite. |
 
 ## 3. Modelet arkitekturore
 
-### 3.1 Modeli statik - diagrami i paketave
+### 3.1 Struktura e moduleve dhe nderfaqet
 
-![Diagrami i paketave](../diagrams/02-sad-paketat.drawio.svg)
+Secila kuti tregon nje modul nga hyrja e perdoruesit deri te te dhenat qe ruan. Shigjetat lidhin modulin qe ben thirrjen me modulin qe i pergjigjet.
 
-Nderfaqet ndermjet moduleve:
+![Perberja e skenareve, simulimit dhe analizes me kater thirrjet ndermjet tyre](../diagrams/02-sad-paketat.drawio.svg)
 
-| Nderfaqja | E ofron | E perdor | Operacionet |
-|---|---|---|---|
-| ScenarioProvider | M1 | M2, M3 | `get_snapshot(scenario_id)`, `get_summary(scenario_id)` |
-| SimulationResultsProvider | M2 | M3 | `get_run_info(run_id)`, `iter_trip_records(run_id)` |
-| SimulationRunListener | M3 (e implementon) | M2 (e thirr) | `on_run_finished(run)` |
+**M1 · Nga harta te skenari i gatshem.** Analisti zgjedh nje segment ne harte dhe cakton rrjedhat e trafikut ose kufizimet. `ScenarioService` perdor `RestrictionFactory` per te krijuar kufizimet dhe `ScenarioValidator` per te kontrolluar skenarin kundrejt rrjetit rrugor. `ScenarioRepository` ruan ndryshimet. Kur skenari eshte `READY`, M2 mund te marre nje kopje te pandryshueshme te tij.
+
+**M2 · Nga skenari te udhetimet.** `SimulationService` kerkon kopjen nga M1 dhe ia dorezon `RunExecutor`. Ne sfond, `SumoInputBuilder` pergatit hyrjet dhe `SumoTraciEngine` drejton SUMO-n permes TraCI. Ekzekutuesi ruan progresin dhe gjendjen perfundimtare ne `RunRepository`. Per riprodhimin ne harte, M2 lexon pozicionet e automjeteve per intervalin qe kerkon perdoruesi.
+
+**M3 · Nga udhetimet te krahasimi.** Me njoftimin e perfundimit, `AnalysisTrigger` kontrollon statusin. Per nje simulim `COMPLETED`, `AnalysisService` lexon udhetimet nga M2, llogarit shpejtesine mesatare dhe kohen mesatare te udhetimit dhe ruan raportin. Kur analisti zgjedh bazen dhe variantin, `ComparisonService` kontrollon rrjetin dhe kohezgjatjen nga te dhenat e M2, merr emrat nga M1 dhe ruan diferencat mes raporteve.
+
+| Kush therret | Kontrata dhe operacioni | efare kalon kufirin e modulit |
+|---|---|---|
+| M2 → M1 | `ScenarioProvider.get_snapshot(scenario_id)` | M1 kthen `ScenarioSnapshot` vetem per nje skenar te gatshem. Ndryshimet e mevonshme ne skenar nuk e prekin kete simulim. |
+| M2 → M3 | `SimulationRunListener.on_run_finished(run)` | `RunEventPublisher` dergon `RunInfo` pasi ruhet gjendja perfundimtare. Per `FAILED` ose `CANCELLED`, M3 nuk nis analizen. |
+| M3 → M2 | `SimulationResultsProvider.get_run_info(run_id)` dhe `iter_trip_records(run_id)` | M2 jep te dhenat e ekzekutimit dhe udhetimet. M3 perdor keto rezultate pa hapur skedaret e SUMO-s. |
+| M3 → M1 | `ScenarioProvider.get_summary(scenario_id)` | M1 kthen emrin dhe statusin. M3 perdor emrat per te identifikuar bazen dhe variantin ne krahasim. |
 
 ### 3.2 Modeli dinamik - diagrami i sekuences
 
@@ -116,14 +113,14 @@ Perdoruesi punon me Faqen web, e cila i dergon kerkesat te API REST. API ia kalo
 
 Per secilin modul perdorim DeSCRIPTR si ne ligjeraten 4: **De** Dekompozimi, **S** Gjendjet dhe kalimet, **C** Bashkepunimet, **R** Pergjegjesite, **I** Nderfaqet, **P** Vetite, **R** Marredheniet.
 
-**De - Dekompozimi:** sistemi ndahet ne tre module (shih pjesen 0) edhe paketen `common`.
+**De - Dekompozimi:** sistemi ndahet ne tre module (shih pjesen 0) dhe sherbimet e perbashketa te pershkruara ne pjesen 0.
 
 | Moduli | Pergjegjesite |
 |---|---|
 | M1 Skenaret | Mban skenaret, rrjedhat edhe kufizimet. I validon skenaret edhe ua jep kopjen e skenarit moduleve tjera. |
 | M2 Simulimi | E kthen skenarin ne skedare SUMO, e ekzekuton simulimin ne sfond, i ruan rezultatet edhe i njofton degjuesit kur mbaron. |
 | M3 Analiza | I llogarit KPI-te pas cdo simulimi, i krahason dy simulime edhe e eksporton krahasimin. |
-| common | Rrjeti rrugor prej OSM, hyrja e perdoruesit, lidhja me bazen, konfigurimi. |
+| Sherbimet e perbashketa | Rrjeti rrugor prej OSM, hyrja e perdoruesit, lidhja me bazen, konfigurimi. |
 
 Secili modul pershkruhet ne skedarin e vet:
 
@@ -198,13 +195,13 @@ Per me e arrit kete, simulimi ekzekutohet ne sfond edhe progresi perditesohet cd
 
 Tabela tregon cka perdor cdo modul (rreshti) prej moduleve tjera (kolona).
 
-| | M1 Skenaret | M2 Simulimi | M3 Analiza | common |
+| | M1 Skenaret | M2 Simulimi | M3 Analiza | Burime te perbashketa |
 |---|---|---|---|---|
 | **M1 Skenaret** | | | | RoadNetworkService |
-| **M2 Simulimi** | ScenarioProvider | | | RoadNetworkService |
-| **M3 Analiza** | ScenarioProvider | SimulationResultsProvider, RunEventPublisher (implementon SimulationRunListener) | | |
+| **M2 Simulimi** | ScenarioProvider | | | Skedari i rrjetit SUMO nga konfigurimi |
+| **M3 Analiza** | ScenarioProvider | SimulationResultsProvider, SimulationRunListener | | |
 
-M1 s'perdor asnje modul tjeter, M2 perdor vetem M1, edhe M3 perdor M1 dhe M2. Pra varesite shkojne vetem ne nje drejtim edhe nuk ka cikle.
+Ne nisje, `create_app` lidh sherbimet dhe regjistron `AnalysisTrigger` te M3 te publikuesi i M2. Gjate ekzekutimit M2 therret degjuesin permes kontrates se vet `SimulationRunListener`. Keshtu njoftimi shkon nga M2 te M3 pa krijuar varesi te M2 nga implementimi i analizes.
 
 ### 6.2 Konceptet dhe modulet
 
