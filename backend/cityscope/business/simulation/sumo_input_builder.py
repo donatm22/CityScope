@@ -191,11 +191,7 @@ def _add_closures(
     lanes: dict[str, list[str]],
 ) -> None:
     closed_edges = {item.segment_id for item in closures}
-    triggers = {
-        link.attrib["from"]
-        for link in network.findall("connection")
-        if link.get("to") in closed_edges and link.get("from") in lanes
-    }
+    triggers = _detour_edges(closed_edges, network, lanes)
     rerouter = ET.SubElement(
         root,
         "rerouter",
@@ -212,3 +208,32 @@ def _add_closures(
             allowed = " ".join(_VEHICLE_CLASSES[name] for name in item.exempt_classes)
             permissions = {"allow": allowed} if allowed else {"disallow": "all"}
             ET.SubElement(interval, "closingReroute", id=item.segment_id, **permissions)
+
+
+def _detour_edges(
+    closed_edges: set[str], network: ET.ElementTree, lanes: dict[str, list[str]]
+) -> set[str]:
+    """Return the edges where drivers must learn about the closures.
+
+    A ramp that only leads to a closed road has no other way out, so drivers
+    must already know it at the junction before the ramp.
+    """
+
+    targets = defaultdict(set)
+    sources = defaultdict(set)
+    for link in network.findall("connection"):
+        origin, target = link.get("from"), link.get("to")
+        if origin in lanes and target in lanes:
+            targets[origin].add(target)
+            sources[target].add(origin)
+
+    blocked = set(closed_edges)
+    pending = list(closed_edges)
+    triggers = set()
+    while pending:
+        for origin in sources[pending.pop()]:
+            triggers.add(origin)
+            if origin not in blocked and targets[origin] <= blocked:
+                blocked.add(origin)
+                pending.append(origin)
+    return triggers
