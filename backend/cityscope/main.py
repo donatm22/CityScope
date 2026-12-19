@@ -32,6 +32,7 @@ from cityscope.data.simulation import RunRepository
 from cityscope.presentation.analysis import AnalysisController
 from cityscope.presentation.auth import AuthController
 from cityscope.presentation.health import router as health_router
+from cityscope.presentation.road_network_controller import RoadNetworkController
 from cityscope.presentation.scenarios import ScenarioController
 from cityscope.presentation.simulation_controller import SimulationController
 
@@ -97,9 +98,7 @@ def create_app(
     app = FastAPI(title="CityScope", lifespan=lifespan)
     app.include_router(health_router)
     if isinstance(road_network, RoadNetworkService):
-        app.add_api_route(
-            "/api/road-network/segments", road_network.segments_geojson, methods=["GET"]
-        )
+        app.include_router(RoadNetworkController(road_network).router)
     app.include_router(auth_controller.router)
     app.include_router(
         SimulationController(simulation, auth_controller if auth else None).router
