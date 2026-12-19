@@ -2,7 +2,7 @@
 
 ![Tabelat dhe lidhjet e SQLite](../diagrams/erd.png)
 
-Skema eshte ne [faqen 33 te dokumentimit](../CityScope.pdf#page=33). Vijat e plota tregojne celesat e huaj qe kontrollon SQLite. Vijat e nderprera tregojne lidhjet qe menaxhon aplikacioni.
+Skema eshte ne [faqen 24 te dokumentimit, seksioni 7.2](../CityScope.pdf#page=24). Vijat e plota tregojne celesat e huaj qe kontrollon SQLite. Vijat e nderprera tregojne lidhjet qe menaxhon aplikacioni.
 
 | Tabela | Ruajtja dhe lidhjet |
 |---|---|

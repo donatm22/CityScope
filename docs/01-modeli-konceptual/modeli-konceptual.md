@@ -31,7 +31,7 @@ Figura 1 ne faqen 3 te [dokumentimit](../CityScope.pdf#page=3) paraqet te njejti
 
 ## 3. Pershkrimi i klasave
 
-Tabelat perfshijne edhe klasat ndihmese, nderfaqet dhe enumeracionet e implementimit te seksionit 7.4.
+Tabelat perfshijne edhe klasat ndihmese, nderfaqet dhe enumeracionet e implementimit te seksionit 7.5.
 
 ### 3.1 M1 - Dizajni i skenareve
 

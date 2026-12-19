@@ -21,7 +21,7 @@ Secili modul dokumentohet me diagramin e klasave dhe DeSCRIPTR-in.
 
 Ne backend, M1 dhe M3 kane paketat scenarios dhe analysis ne secilen shtrese. M2 perdor presentation/simulation_controller.py, business/simulation dhe data/simulation.
 
-[Skema e SQLite dhe diagrami ERD](erd.md)
+[7.2 Modeli i te dhenave (ERD)](erd.md)
 
 Faqet web ndahen në `scenarios`, `simulation`, `analysis` dhe `shared`.
 
@@ -59,12 +59,12 @@ Figura 1 dallon tete konceptet e analizes nga klasat e dizajnit. RoadSegment dhe
 
 ## 4. Arsyetimi
 
-- Modulet komunikojnë përmes `ScenarioProvider` dhe `SimulationResultsProvider`.
-- Simulimi punon me kopjen e skenarit që është ruajtur kur është nisur.
-- M2 i kthen kufizimet në skedarë për SUMO.
-- Me Observer, M2 njofton M3 kur përfundon simulimi.
-- SQLite mjafton për ruajtjen e të dhënave të projektit.
-- Python ka bibliotekat TraCI dhe sumolib për SUMO.
+- Modulet komunikojne permes `ScenarioProvider` dhe `SimulationResultsProvider`.
+- Simulimi punon me kopjen e skenarit qe eshte ruajtur kur eshte nisur.
+- M2 i kthen kufizimet ne skedare per SUMO.
+- Me Observer, M2 njofton M3 kur perfundon simulimi.
+- SQLite mjafton per ruajtjen e te dhenave te projektit.
+- Python ka bibliotekat TraCI dhe sumolib per SUMO.
 
 
 ## 5. Fjalori
