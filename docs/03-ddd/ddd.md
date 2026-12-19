@@ -17,9 +17,11 @@ Secili modul dokumentohet me diagramin e klasave dhe DeSCRIPTR-in.
 
 ### 2.1 Paketat
 
-![Shtresat dhe paketat e CityScope](../diagrams/05-ddd-paketat.drawio.svg)
+![Shtresat dhe paketat e CityScope](../diagrams/05-ddd-paketat.png)
 
-[Skedari Draw.io](../diagrams/05-ddd-paketat.drawio)
+Ne backend, M1 dhe M3 kane paketat scenarios dhe analysis ne secilen shtrese. M2 perdor presentation/simulation_controller.py, business/simulation dhe data/simulation.
+
+[Skema e SQLite dhe diagrami ERD](erd.md)
 
 Faqet web ndahen në `scenarios`, `simulation`, `analysis` dhe `shared`.
 
@@ -53,7 +55,7 @@ Secili modul dokumenton para-kushtet dhe pas-kushtet e operacioneve për të pak
 | KpiReport | KpiReport | business.analysis |
 | ScenarioComparison | ScenarioComparison | business.analysis |
 
-Klasat si kontrollerët, repository-t, RestrictionFactory dhe RunExecutor nuk janë në modelin konceptual, sepse i kemi shtuar për arsye teknike.
+Figura 1 dallon tete konceptet e analizes nga klasat e dizajnit. RoadSegment dhe VehicleTrip ne kete tabele tregojne si lidhen te dhenat e rrjetit dhe udhetimet me implementimin.
 
 ## 4. Arsyetimi
 

@@ -51,10 +51,10 @@ Moduli M2 merr nje skenar READY nga M1, e kthen ne skedare per SUMO, e ekzekuton
 
 | Sherbimi | | |
 |---|---|---|
-| Jep te dhenat e simulimit | *Sintaksa:* | `get_run_info( runId : str ) : RunInfo` |
-| | *Para:* | Simulimi me `runId` ekziston. |
+| Jep te dhenat e simulimit | *Sintaksa:* | `get_run_info( run_id : str ) : RunInfo` |
+| | *Para:* | Simulimi me `run_id` ekziston. |
 | | *Pas:* | Kthehen statusi, skenari dhe koha e fillimit/mbarimit. Per krahasimin ne M3, RunInfo permban edhe network_id, duration_s, random_seed dhe flows_hash nga kopja e skenarit te ekzekutuar. |
-| Jep udhetimet | *Sintaksa:* | `iter_trip_records( runId : str ) : Iterator[TripRecord]` |
+| Jep udhetimet | *Sintaksa:* | `iter_trip_records( run_id : str ) : Iterator[TripRecord]` |
 | | *Para:* | Simulimi eshte COMPLETED. |
 | | *Pas:* | Kthehet nje TripRecord per cdo automjet, perfshire ato qe nuk e perfunduan udhetimin. Fusha segment_times mban ciftet e ID-se se segmentit dhe sekondave te kaluara ne te. |
 | Regjistro degjues | *Sintaksa:* | `subscribe( listener : SimulationRunListener )` |
@@ -65,15 +65,26 @@ Moduli M2 merr nje skenar READY nga M1, e kthen ne skedare per SUMO, e ekzekuton
 
 | Sherbimi | | |
 |---|---|---|
-| Nis simulimin | *Sintaksa:* | `start_run( scenarioId : int ) : RunInfo` |
+| Nis simulimin | *Sintaksa:* | `start_run( scenario_id : int ) : RunInfo` |
 | | *Para:* | Skenari eshte READY. |
 | | *Pas:* | Krijohet simulim i ri ne QUEUED dhe fillon ne sfond. |
-| Anulo simulimin | *Sintaksa:* | `cancel_run( runId : str )` |
+| Anulo simulimin | *Sintaksa:* | `cancel_run( run_id : str ) : RunInfo` |
 | | *Para:* | Simulimi eshte QUEUED ose RUNNING. |
-| | *Pas:* | Simulimi kalon ne CANCELLED dhe SUMO mbyllet. |
-| Jep riprodhimin | *Sintaksa:* | `get_playback( runId : str, fromS : int, toS : int ) : PlaybackChunk` |
-| | *Para:* | Simulimi eshte COMPLETED dhe `0 <= fromS < toS <= kohezgjatja`. |
-| | *Pas:* | Kthehen pozicionet e automjeteve ne intervalin `[fromS, toS)`. |
+| | *Pas:* | Kthehet RunInfo me gjendjen aktuale. Per QUEUED, anulimi ruhet menjehere. Per RUNNING, RunExecutor merr sinjalin e ndaljes dhe regjistron CANCELLED pasi ndalet simulimi. Klienti kontrollon statusin me get_run_info. |
+| Jep riprodhimin | *Sintaksa:* | `get_playback( run_id : str, from_s : int, to_s : int ) : list[PlaybackFrame]` |
+| | *Para:* | Simulimi eshte COMPLETED dhe `0 <= from_s < to_s <= kohezgjatja`. |
+| | *Pas:* | Kthehen pozicionet e automjeteve ne intervalin `[from_s, to_s)`. |
+
+### Pergjigjet e API-se
+
+Anulimi i pranuar kthen HTTP 202. Statusi mund te jete ende RUNNING.
+
+| Gabimi | HTTP | Shembull |
+|---|---|---|
+| ValueError | 400 | Intervali i riprodhimit eshte i pavlefshem |
+| UnknownRun | 404 | ID-ja e ekzekutimit nuk ekziston |
+| RunConflict | 409 | Gjendja nuk lejon anulimin ose riprodhimin |
+| SimulationUnavailable | 503 | Rrjeti SUMO nuk mund te lexohet gjate nisjes |
 
 ### Sherbimet e kerkuara
 
@@ -83,7 +94,7 @@ Moduli M2 merr nje skenar READY nga M1, e kthen ne skedare per SUMO, e ekzekuton
 
 ## P - Vetite
 
-- Simulimi 900 s perfundon brenda 2 minutash.
+- Synimi QS-B1 eshte qe 900 s simulim te perfundojne brenda 120 s.
 - Cdo simulim ka procesin e vet SUMO, prandaj nese njeri deshton te tjeret vazhdojne.
 - Lejohen maksimum 2 simulime njekohesisht.
 - E njejta fare e rastesise jep te njejtat rezultate.
@@ -99,7 +110,8 @@ Moduli M2 merr nje skenar READY nga M1, e kthen ne skedare per SUMO, e ekzekuton
 | PREPARING | skedaret gati | RUNNING |
 | RUNNING | koha mbaroi | COMPLETED |
 | PREPARING / RUNNING | gabim | FAILED |
-| QUEUED / RUNNING | anulo | CANCELLED |
+| QUEUED | anulo | CANCELLED |
+| RUNNING | ndalet pas sinjalit te anulimit | CANCELLED |
 
 ## R - Marredheniet
 

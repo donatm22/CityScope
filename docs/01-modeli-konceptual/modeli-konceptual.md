@@ -3,23 +3,21 @@
 **Projekti:** CityScope
 **Grupi:** Bledar Terbunja, Donat Mustafa, Jon Kovaci
 
-## 1. Hyrje
+## 1. Konceptet e domenit
 
-Modeli konceptual e tregon krejt sistemin CityScope ne nje diagram te vetem. Ne te jane klasat e te tre moduleve edhe lidhjet ndermjet tyre: si krijohet nje skenar (M1), si ekzekutohet ne SUMO (M2) edhe si analizohen e krahasohen rezultatet (M3).
+Diagrami ka 24 elemente, nga tete per secilin modul. Tete konceptet me atribute jane shenuar me gri. Me te bardhe jane 16 klasat dhe nderfaqet e dizajnit qe punojne me to.
 
-Emrat e klasave dhe atributeve i kemi lan ne anglisht se te njejtit emra do i perdorim edhe ne kod.
-
-| Moduli | Cka ben | Klasat kryesore |
+| Moduli | Konceptet e analizes | Roli |
 |---|---|---|
-| M1 - Dizajni i skenareve | Krijimi edhe validimi i skenareve | Scenario, TrafficFlow, Restriction |
-| M2 - Simulimi dhe riprodhimi | Ekzekutimi i skenarit ne SUMO | SimulationRun, RunExecutor, SimulationEngine |
-| M3 - Analiza dhe krahasimi | Llogaritja e treguesve edhe krahasimi | KpiReport, KpiCalculator, ScenarioComparison |
+| M1 | Scenario, TrafficFlow, Restriction, DirectionClosure, SpeedReduction | Percakton trafikun dhe kufizimet |
+| M2 | SimulationRun | Ekzekuton skenarin dhe ruan progresin |
+| M3 | KpiReport, ScenarioComparison | Llogarit treguesit dhe krahason dy ekzekutime |
 
 ## 2. Diagrami i klasave
 
-![Modeli konceptual](../diagrams/01-modeli-konceptual.drawio.svg)
+![Modeli konceptual i CityScope](../diagrams/01-modeli-konceptual.png)
 
-Diagrami lexohet prej majtas djathtas edhe mandej poshte: skenari krijohet, ekzekutohet si simulim, simulimi permblidhet ne raport edhe raportet krahasohen. Te gjitha klasat jane pjese e te njejtit model; ndarja sipas moduleve esht vetem ne tabelat ma poshte.
+Figura 1 ne faqen 3 te [dokumentimit](../CityScope.pdf#page=3) paraqet te njejtin model. Per ruajtjen fizike ne SQLite shih [diagramin ERD](../03-ddd/erd.md).
 
 | Shenimi | Kuptimi |
 |---|---|
@@ -32,6 +30,8 @@ Diagrami lexohet prej majtas djathtas edhe mandej poshte: skenari krijohet, ekze
 | vije e nderpreme me shigjete | klasa e perdor klasen tjeter (`«create»` - e krijon) |
 
 ## 3. Pershkrimi i klasave
+
+Tabelat perfshijne edhe klasat ndihmese, nderfaqet dhe enumeracionet e implementimit te seksionit 7.4.
 
 ### 3.1 M1 - Dizajni i skenareve
 
@@ -112,7 +112,7 @@ Shembulli jone esht mbyllja e nje drejtimi te Agim Ramadanit prej sekondes 60 de
 | Scenario - Restriction | 1 - 0..* | nje skenar permban 0 ose ma shume kufizime | kompozim |
 | Scenario *ekzekutohetSi* SimulationRun | 1 - 0..* | nje skenar ekzekutohet 0 ose ma shume here | asociacion |
 | RunEventPublisher - SimulationRunListener | 1 - 0..* | publikuesi i mban degjuesit e regjistrum | agregim |
-| SimulationRun *permblidhetNe* KpiReport | 1 - 0..1 | simulimi i perfunduar ka nje raport | asociacion |
+| SimulationRun *permblidhetNe* KpiReport | 1 - 0..1 | nje ekzekutim ka deri ne nje raport | asociacion |
 | ScenarioComparison - KpiReport | 0..* - 2 | krahasimi i merr dy raporte: bazen edhe variantin | agregim |
 
 Rrjedhat edhe kufizimet nuk ekzistojne pa skenarin, prandaj i kemi bo kompozim. Raportet ekzistojne edhe pa krahasimin, edhe nje raport mundet me u perdor ne shume krahasime, prandaj krahasimi esht agregim.
@@ -138,11 +138,4 @@ Rrjedhat edhe kufizimet nuk ekzistojne pa skenarin, prandaj i kemi bo kompozim. 
 | ComparisonService (M3) | ScenarioProvider (M1) | i merr emrat e skenareve |
 | AnalysisTrigger (M3) | SimulationRunListener (M2) | njoftohet kur mbaron simulimi |
 
-Modulet e perdorin njeri-tjetrin vetem permes nderfaqeve, edhe varesite shkojne vetem M3 → M2 → M1.
-
-## 5. Kontrolli i kerkeses
-
-- klasat e te tre moduleve jane ne nje diagram te vetem (37 klasa, nderfaqe edhe enumeracione)
-- te gjitha asociacionet, agregimet edhe kompozimet kane multiplicitet ne te dy anet
-- trashegimi (Restriction), agregim (ScenarioComparison - KpiReport) edhe kompozim (Scenario - TrafficFlow, Restriction)
-- lidhjet ndermjet moduleve jane te vizatume ne diagram
+M2 perdor M1 per kopjen e skenarit. M3 perdor M1 per emrat dhe M2 per rezultatet. Njoftimi kalon permes SimulationRunListener pa krijuar varesi nga M2 te M3.

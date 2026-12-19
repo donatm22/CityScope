@@ -8,7 +8,7 @@
 | Donat Mustafa | M2 - Simulimi dhe riprodhimi | `presentation/simulation_controller.py`, `business/simulation`, `data/simulation` | `SimulationService`, `RunExecutor`, `SumoTraciEngine`, `RunRepository` |
 | Jon Kovaci | M3 - Analiza dhe krahasimi | `presentation/analysis`, `business/analysis`, `data/analysis` | `AnalysisService`, `ComparisonService`, `AnalysisTrigger`, `AnalysisRepository` |
 
-[Dokumentimi i projektit (PDF)](docs/CityScope.pdf)
+[Dokumentimi i projektit (PDF)](docs/CityScope.pdf) · [Diagrami ERD i SQLite](docs/03-ddd/erd.md)
 
 ## Backend
 

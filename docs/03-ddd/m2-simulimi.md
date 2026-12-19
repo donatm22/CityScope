@@ -1,7 +1,7 @@
 # DDD - M2 Simulimi dhe riprodhimi
 
 **Anetari:** Donat Mustafa
-**Paketat:** `presentation.simulation`, `business.simulation`, `data.simulation`
+**Paketat:** `presentation/simulation_controller.py`, `business.simulation`, `data.simulation`
 **Modelet e projektimit:** Observer (RunEventPublisher), Adapter (SumoTraciEngine), Facade (SimulationService)
 
 ## 1. Diagrami i klasave
@@ -40,13 +40,13 @@
 
 **P - Vetite:** simulimi ekzekutohet ne sfond, keshtu faqja web nuk bllokohet. Nese nje degjues ka gabim, simulimi nuk ndikohet.
 
-**T - Kalimet:** `SimulationRun` ka metodat `start_running()`, `complete()` dhe `fail(reason)` qe ndryshojne statusin.
+**T - Kalimet:** SimulationRun kalon nga QUEUED ne PREPARING me prepare() dhe ne RUNNING me start_running(). Gjendjet perfundimtare vendosen me complete(), cancel() ose fail(reason).
 
 **R - Marredheniet:** SimulationService implementon SimulationResultsProvider dhe perdor ScenarioProvider te M1. SumoTraciEngine implementon SimulationEngine. AnalysisTrigger i M3 implementon SimulationRunListener.
 
 ## 3. Op-specs
 
-### SimulationService.start_run(scenarioId)
+### SimulationService.start_run(scenario_id)
 
 | | |
 |---|---|
@@ -55,14 +55,21 @@
 | Para-kushti | Skenari eshte READY (`get_snapshot` i M1 ka sukses) |
 | Pas-kushti | Krijohet SimulationRun i ri ne QUEUED me kopjen e skenarit, ruhet dhe i dergohet RunExecutor-it |
 
-### SimulationService.cancel_run(runId)
+### SimulationService.cancel_run(run_id) -> RunInfo
 
 | | |
 |---|---|
 | Klasa | SimulationService |
 | Pershkrimi | Ndal nje simulim qe po pret ose po ekzekutohet |
 | Para-kushti | Simulimi ekziston dhe eshte QUEUED ose RUNNING |
-| Pas-kushti | Simulimi eshte CANCELLED dhe SUMO eshte mbyllur |
+| Pas-kushti | Kthehet RunInfo me gjendjen aktuale. Per QUEUED, anulimi ruhet menjehere. Per RUNNING, RunExecutor merr sinjalin e ndaljes dhe regjistron CANCELLED pasi ndalet simulimi. Klienti kontrollon statusin me get_run_info. |
+
+### SimulationService.iter_trip_records(run_id) -> Iterator[TripRecord]
+
+| Elementi | Specifikimi |
+|---|---|
+| Para-kushti | Ekzekutimi ekziston dhe eshte COMPLETED. |
+| Pas-kushti | Kthehet nje TripRecord per cdo automjet, perfshire udhetimet e paperfunduara. |
 
 ### SumoInputBuilder.build()
 

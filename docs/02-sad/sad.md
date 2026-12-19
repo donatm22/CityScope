@@ -230,24 +230,16 @@ Konceptet e modelit konceptual ndahen ne tre grupe edhe secili grup bohet nje mo
 
 ## 7. Arsyetimi
 
-**Problemi:** na duhet nje aplikacion qe i krijon skenaret e trafikut, i ekzekuton ne SUMO, i shfaq ne 3D edhe i krahason, i ndertum prej tre studenteve brenda nje semestri.
+Kur perdoruesi nis nje simulim, kontrolluesi pranon ID-ne e skenarit. SimulationService merr kopjen e validuar, RunRepository ruan gjendjen ne SQLite dhe RunExecutor vazhdon punen ne sfond. Perdoruesi mund te kontrolloje progresin dhe te kerkoje anulimin pa pritur perfundimin e procesit SUMO.
 
-**Kufizimet:** duhet me perdor OSM edhe SUMO, programim te orientum ne objekte edhe nje prej stileve te pranuara.
+Ndarja ne tri shtresa lejon ndryshimin e formatit HTTP ne presentation, te rregullave te anulimit ne business dhe te pyetjeve SQL ne data.
 
-**Alternativat qe i shqyrtuam:**
-- **Pipe-and-filter** - i pershtatshem per ekzekutimin e simulimit, por jo per pjesen ku perdoruesi i krijon skenaret ne harte.
-- **Event-driven** - do te kerkonte nje sistem mesazhesh, qe esht shume per projektin tone. Kemi vetem nje ngjarje (simulimi mbaroi), prandaj e perdorim modelin Observer.
-- **Shared-data** - modulet do te lidheshin permes tabelave te perbashketa, pa nderfaqe te qarta.
+### Arkitektura heksagonale
 
-**Pse stili shtresor:** esht i thjeshte, i njohur per ne, i jep cdo studenti pune ne cdo shtrese edhe i mban modulet te ndame permes nderfaqeve.
+RunExecutor varet nga nderfaqja SimulationEngine. Pershtatesi SumoTraciEngine e lidh me SUMO, ndersa testet mund te perdorin nje motor te kontrolluar. Per ruajtjen perdorim vetem SQLite. Sherbimet varen nga metodat konkrete te klasave te ruajtjes. Nese shtohet nje zbatim i dyte, nje porte e perbashket do te lejonte testimin e te dy zbatimeve me te njejtat kushte.
 
-**Parimet e dizajnit (ligjerata 4):**
-- **Modulariteti dhe modulet e vogla** - tre module te ndame, secili me nje pune te qarte.
-- **Fshehja e informacionit** - modulet shohin vetem nderfaqet (`ScenarioProvider`, `SimulationResultsProvider`), jo klasat e brendshme ose tabelat e njeri-tjetrit. P.sh. M2 e merr nje kopje te skenarit, jo vete skenarin.
-- **Percimi i ulet (low coupling)** - varesite shkojne vetem M3 → M2 → M1, pa cikle. M2 nuk e njeh M3, vetem nderfaqen `SimulationRunListener`.
-- **Kohezioni i larte** - gjithcka per skenaret esht ne M1, gjithcka per SUMO ne M2, gjithcka per KPI ne M3.
-- **Privilegji ma i vogel** - vetem shtresa `data` e prek bazen edhe vetem M2 e prek SUMO-n.
-- **Thjeshtesia** - stili shtresor edhe Observer ne vend te nje sistemi mesazhesh.
-- **Dizajni me riperdorim** - e riperdorim SUMO, OpenStreetMap, MapLibre edhe deck.gl ne vend qe me i shkru vete.
-- **Ndryshueshmeria** - Factory (kufizimet) edhe Strategy (KPI-te) e bojne te lehte me shtu lloje te reja pa ndryshu kodin qe esht.
-- **Realizueshmeria** - te gjitha mjetet jane falas edhe mjaftojne per tre studente ne nje semester.
+### Mikrosherbimet dhe komunikimi
+
+Ngarkesa aktuale kufizohet ne dy simulime njekohesisht. Ndarja e M2 ne sherbim te vecante do te lejonte rritjen e kapacitetit ne servere te tjere, por do te kerkonte trajtimin e deshtimeve te rrjetit dhe te njoftimeve te perseritura. Sot RunEventPublisher njofton AnalysisTrigger brenda aplikacionit. Njoftimi ne memorie mund te humbase nese procesi ndalet.
+
+Filtrat e njepasnjeshem i pershtaten perpunimit te udhetimeve. Per redaktimin dhe anulimin duhen edhe operacione mbi gjendjen e ruajtur. M3 merr rezultatet nga SimulationResultsProvider dhe emrat nga ScenarioProvider, pa lexuar tabelat e moduleve te tjera. Observer shmang varesine e kundert nga M2 te M3.
