@@ -65,6 +65,21 @@ def test_baseline_routes_and_configuration(builder: SumoInputBuilder):
     assert config.find("random_number/seed").get("value") == "42"
 
 
+def test_closure_and_speed_strategies_share_a_segment(builder: SumoInputBuilder):
+    bundle = builder.with_restrictions([
+        DirectionClosure("b", 60, 120, "Closure"),
+        SpeedReduction("b", 120, 180, "Reopening", 18),
+    ]).build()
+    root = ET.parse(bundle.additional_file)
+    interval = root.find("rerouter/interval")
+    assert (interval.get("begin"), interval.get("end")) == ("60", "120")
+    assert interval.find("closingReroute").get("id") == "b"
+    steps = root.findall("variableSpeedSign/step")
+    assert [(step.get("time"), step.get("speed")) for step in steps] == [
+        ("120", "5.0"), ("180", "-1")
+    ]
+
+
 def test_speed_changes_restore_both_lanes(builder: SumoInputBuilder):
     bundle = builder.with_restrictions(
         [

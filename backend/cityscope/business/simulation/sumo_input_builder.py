@@ -3,6 +3,7 @@ import xml.etree.ElementTree as ET
 from collections import defaultdict
 from collections.abc import Iterable
 from dataclasses import dataclass
+from functools import singledispatchmethod
 from itertools import pairwise
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -32,6 +33,31 @@ class SumoInputBundle:
     routes_file: Path
     additional_file: Path
     config_file: Path
+
+
+class _RestrictionSchedule:
+    def __init__(self) -> None:
+        self.speeds: dict[str, dict[int, float]] = defaultdict(dict)
+        self.closures: list[DirectionClosure] = []
+
+    @singledispatchmethod
+    def add(self, item: Restriction) -> None:
+        raise TypeError("Specify DirectionClosure or SpeedReduction")
+
+    @add.register
+    def _add_speed(self, item: SpeedReduction) -> None:
+        limit = item.new_speed_limit_kmh
+        if not math.isfinite(limit) or limit <= 0:
+            raise ValueError("Speed limit must be positive and finite")
+        steps = self.speeds[item.segment_id]
+        steps[item.start_s] = limit / 3.6
+        steps[item.end_s] = -1
+
+    @add.register
+    def _add_closure(self, item: DirectionClosure) -> None:
+        if not set(item.exempt_classes).issubset(_VEHICLE_CLASSES):
+            raise ValueError("Unsupported exempt vehicle class")
+        self.closures.append(item)
 
 
 class SumoInputBuilder:
@@ -142,8 +168,7 @@ class SumoInputBuilder:
     ) -> ET.Element:
         root = ET.Element("additional")
         last_end: dict[str, int] = {}
-        speeds: dict[str, dict[int, float]] = defaultdict(dict)
-        closures = []
+        schedule = _RestrictionSchedule()
         for item in sorted(restrictions, key=lambda entry: entry.start_s):
             edge = item.segment_id
             if not lanes.get(edge):
@@ -156,20 +181,9 @@ class SumoInputBuilder:
             ):
                 raise ValueError(f"Invalid or overlapping restrictions on {edge}")
             last_end[edge] = item.end_s
-            if isinstance(item, SpeedReduction):
-                limit = item.new_speed_limit_kmh
-                if not math.isfinite(limit) or limit <= 0:
-                    raise ValueError("Speed limit must be positive and finite")
-                speeds[edge][item.start_s] = limit / 3.6
-                speeds[edge][item.end_s] = -1
-            elif isinstance(item, DirectionClosure):
-                if not set(item.exempt_classes).issubset(_VEHICLE_CLASSES):
-                    raise ValueError("Unsupported exempt vehicle class")
-                closures.append(item)
-            else:
-                raise TypeError("Specify DirectionClosure or SpeedReduction")
+            schedule.add(item)
 
-        for edge, steps in speeds.items():
+        for edge, steps in schedule.speeds.items():
             sign = ET.SubElement(
                 root,
                 "variableSpeedSign",
@@ -178,8 +192,8 @@ class SumoInputBuilder:
             )
             for time, speed in steps.items():
                 ET.SubElement(sign, "step", time=str(time), speed=str(speed))
-        if closures:
-            _add_closures(root, closures, network, lanes)
+        if schedule.closures:
+            _add_closures(root, schedule.closures, network, lanes)
         return root
 
     def _config(self, bundle: SumoInputBundle) -> ET.Element:
