@@ -31,12 +31,25 @@ test('apiPost sends the body as JSON', async () => {
   assert.equal(options.body, '{"baseline_id":"a"}')
 })
 
-test('requests send the access token after the login', async () => {
+test('requests send the access token after the login', async (t) => {
+  const original = Object.getOwnPropertyDescriptor(globalThis, 'sessionStorage')
+  const entries = new Map()
+  Object.defineProperty(globalThis, 'sessionStorage', {
+    configurable: true,
+    value: {
+      setItem: (key, value) => entries.set(key, value),
+      getItem: (key) => entries.get(key) ?? null,
+    },
+  })
+  t.after(() => {
+    if (original) Object.defineProperty(globalThis, 'sessionStorage', original)
+    else delete globalThis.sessionStorage
+  })
+
   const fetch = answerWith('[]')
   saveAccessToken('secret')
 
   await apiGet('/analysis/runs')
-  sessionStorage.clear()
 
   const [, options] = fetch.mock.calls[0].arguments
   assert.deepEqual(options.headers, { Authorization: 'Bearer secret' })
