@@ -71,6 +71,15 @@
 | Para-kushti | Ekzekutimi ekziston dhe eshte COMPLETED. |
 | Pas-kushti | Kthehet nje TripRecord per cdo automjet, perfshire udhetimet e paperfunduara. |
 
+M2 bashkon `tripinfo.xml` me `routes.xml` sipas `vehicle_id`. SUMO shkruan
+listen e segmenteve `edges` dhe kohet `exitTimes` me opsionin
+`--vehroute-output.exit-times`. Per cdo kalim, `segment_times` permban
+`(segment_id: str, seconds: float)`. Koha llogaritet nga nisja ose dalja
+prej segmentit paraprak. Nje segment i perseritur jep nje matje per cdo kalim.
+Per udhetimet e paperfunduara, dalja e pare `-1` matet deri ne fund te
+simulimit. Segmentet pas saj nuk japin matje. M3 merr mesataren per kalim
+dhe krahason vetem segmentet e matura ne te dy simulimet.
+
 ### SumoInputBuilder.build()
 
 | | |

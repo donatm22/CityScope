@@ -90,6 +90,8 @@ class SimulationService:
         output = self._output_dir(info.run_id)
         times = read_route_times(output / "routes.xml", info.duration_s)
         for trip in iter_trips(output / "tripinfo.xml"):
+            if trip.vehicle_id not in times:
+                raise ValueError(f"Missing route measurements for vehicle {trip.vehicle_id}")
             yield replace(trip, segment_times=times.pop(trip.vehicle_id))
 
     def get_playback(self, run_id: str, from_s: int, to_s: int) -> list[PlaybackFrame]:

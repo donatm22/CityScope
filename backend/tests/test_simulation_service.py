@@ -56,6 +56,23 @@ def test_join_trips_by_vehicle_id_not_file_order(runs, tmp_path):
     assert not second.finished and second.segment_times == [("c", 5)]
 
 
+def test_missing_vehicle_route_identifies_the_incomplete_measurement(runs, tmp_path):
+    service, repository, run = runs
+    run.prepare()
+    run.start_running()
+    run.complete()
+    repository.save(run)
+    output = tmp_path / run.run_id / "output"
+    output.mkdir(parents=True)
+    (output / "routes.xml").write_text("<routes/>")
+    (output / "tripinfo.xml").write_text(
+        '<tripinfos><tripinfo id="bus1" vType="BUS" depart="0" arrival="10" '
+        'routeLength="20" duration="10" timeLoss="0" waitingTime="0"/></tripinfos>'
+    )
+    with pytest.raises(ValueError, match="Missing route measurements for vehicle bus1"):
+        list(service.iter_trip_records(run.run_id))
+
+
 def test_cancel_during_preparation_is_rejected_before_dispatch(runs, tmp_path):
     _, repository, run = runs
     run.prepare()
