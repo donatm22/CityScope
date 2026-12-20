@@ -8,3 +8,6 @@ class RunStatus(StrEnum):
     COMPLETED = "COMPLETED"
     FAILED = "FAILED"
     CANCELLED = "CANCELLED"
+
+
+CANCELLABLE_STATUSES = (RunStatus.QUEUED, RunStatus.RUNNING)

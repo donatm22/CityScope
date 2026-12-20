@@ -110,8 +110,9 @@ Anulimi i pranuar kthen HTTP 202. Statusi mund te jete ende RUNNING.
 | PREPARING | skedaret gati | RUNNING |
 | RUNNING | koha mbaroi | COMPLETED |
 | PREPARING / RUNNING | gabim | FAILED |
-| QUEUED | anulo | CANCELLED |
-| RUNNING | ndalet pas sinjalit te anulimit | CANCELLED |
+| QUEUED | cancel() | CANCELLED |
+| PREPARING | kerkesa per anulim refuzohet (HTTP 409) | PREPARING |
+| RUNNING | cancel() pasi ndalet SUMO | CANCELLED |
 
 ## R - Marredheniet
 

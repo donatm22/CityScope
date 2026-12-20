@@ -1,8 +1,10 @@
+from unittest.mock import Mock
+
 import pytest
 
 from cityscope.business.scenarios import ScenarioSnapshot
 from cityscope.business.simulation import SimulationRun
-from cityscope.business.simulation.simulation_service import SimulationService
+from cityscope.business.simulation.simulation_service import RunConflict, SimulationService
 from cityscope.data.database import Database
 from cityscope.data.simulation import RunRepository
 
@@ -52,3 +54,15 @@ def test_join_trips_by_vehicle_id_not_file_order(runs, tmp_path):
     first, second = service.iter_trip_records(run.run_id)
     assert first.finished and first.segment_times == [("a", 5), ("b", 10)]
     assert not second.finished and second.segment_times == [("c", 5)]
+
+
+def test_cancel_during_preparation_is_rejected_before_dispatch(runs, tmp_path):
+    _, repository, run = runs
+    run.prepare()
+    repository.save(run)
+    executor = Mock()
+    service = SimulationService(repository, tmp_path, executor=executor)
+    with pytest.raises(RunConflict, match="cannot be cancelled"):
+        service.cancel_run(run.run_id)
+    executor.cancel.assert_not_called()
+    assert service.get_run_info(run.run_id) == run.to_run_info()

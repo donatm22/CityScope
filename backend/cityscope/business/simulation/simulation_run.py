@@ -7,7 +7,7 @@ from uuid import uuid4
 from cityscope.business.scenarios import ScenarioSnapshot
 
 from .run_info import RunInfo
-from .run_status import RunStatus
+from .run_status import CANCELLABLE_STATUSES, RunStatus
 
 
 @dataclass
@@ -49,7 +49,7 @@ class SimulationRun:
         self.status = RunStatus.COMPLETED
 
     def cancel(self) -> None:
-        self._require(RunStatus.QUEUED, RunStatus.RUNNING)
+        self._require(*CANCELLABLE_STATUSES)
         self.finished_at = datetime.now(UTC)
         self.status = RunStatus.CANCELLED
 

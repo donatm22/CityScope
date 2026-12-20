@@ -10,7 +10,7 @@ from .playback import PlaybackFrame, read_playback
 from .route_times import read_route_times
 from .run_executor import RunExecutor
 from .run_info import RunInfo
-from .run_status import RunStatus
+from .run_status import CANCELLABLE_STATUSES, RunStatus
 from .simulation_run import SimulationRun
 from .trip_reader import iter_trips
 from .trip_record import TripRecord
@@ -71,7 +71,7 @@ class SimulationService:
 
     def cancel_run(self, run_id: str) -> RunInfo:
         info = self.get_run_info(run_id)
-        if info.status not in (RunStatus.QUEUED, RunStatus.RUNNING):
+        if info.status not in CANCELLABLE_STATUSES:
             raise RunConflict(f"Run {run_id} cannot be cancelled")
         if self._executor is None or not self._executor.cancel(run_id):
             raise RunConflict(f"Run {run_id} is no longer cancellable")
