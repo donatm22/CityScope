@@ -189,6 +189,14 @@ Skenaret jane te grupum sipas atributit te cilesise (profilit), si te AquaLush. 
 
 Per me e arrit kete, simulimi ekzekutohet ne sfond edhe progresi perditesohet cdo 10 sekonda simulimi, jo ne cdo hap.
 
+Nga dosja `backend`, ekzekuto `python -m cityscope.benchmark` me SUMO ne PATH.
+Matja nis para kerkeses HTTP dhe mbaron kur lexohet raporti KPI. Ajo perfshin
+pergatitjen, simulimin dhe analizen. Rrjeti eshte `prishtina.net.xml`, me
+360 automjete/ore, fare 42 dhe mbylljen nga sekonda 60 deri ne 540.
+Rezultati JSON jep kohen reale dhe programi del me kod 1 kur kalohet pragu.
+Nje ekzekutim ne Windows me Intel Core i5-1334U, 16 GB RAM dhe SUMO 1.29.0
+zgjati **8.096 s**. Matja ne laptopin e synuar me 8 GB RAM mbetet e hapur.
+
 ## 6. Hartimi ndermjet modeleve
 
 ### 6.1 Perdorimi ndermjet moduleve
