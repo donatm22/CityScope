@@ -45,3 +45,10 @@ def test_reject_unfinished_runs(status):
     with pytest.raises(ValueError, match="finished"):
         publisher.publish_finished(RunInfo("run", 1, status, "grid", 900, 42, "flows"))
     listener.on_run_finished.assert_not_called()
+
+
+@pytest.mark.parametrize("listener", [None, object()])
+def test_subscription_requires_a_run_finished_handler(listener):
+    publisher = RunEventPublisher()
+    with pytest.raises(TypeError, match="on_run_finished"):
+        publisher.subscribe(listener)

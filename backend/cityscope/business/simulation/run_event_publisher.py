@@ -14,6 +14,8 @@ class RunEventPublisher:
         self._lock = Lock()
 
     def subscribe(self, listener: SimulationRunListener) -> None:
+        if not callable(getattr(listener, "on_run_finished", None)):
+            raise TypeError("Listener must implement on_run_finished")
         with self._lock:
             if listener not in self._listeners:
                 self._listeners.append(listener)
